@@ -33,9 +33,15 @@
          the system's apps). -->
     <uses-permission android:name="android.permission.ACCESS_SHORTCUTS" />
 
-    <!-- "Open with" lists every app that opens a type; Share lists the share targets. -->
+    <!-- Phones and cameras on USB: the roots of the MTP documents provider (com.android.mtp.documents), which
+         requires MANAGE_DOCUMENTS (signature|role; the app is platform signed, so no privapp entry). -->
+    <uses-permission android:name="android.permission.MANAGE_DOCUMENTS" />
+
+    <!-- "Open with" lists every app that opens a type; Share lists the share targets; the sidebar lists the MTP
+         devices. -->
     <queries>
         <package android:name="org.lineageos.pcwayland" />
+        <provider android:authorities="com.android.mtp.documents" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="*/*" />

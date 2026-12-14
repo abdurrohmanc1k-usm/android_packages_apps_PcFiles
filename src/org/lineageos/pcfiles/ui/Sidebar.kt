@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import org.lineageos.pcfiles.FilesDialog
 import org.lineageos.pcfiles.FilesViewModel
 import org.lineageos.pcfiles.MenuTarget
+import org.lineageos.pcfiles.MtpDevice
 import org.lineageos.pcfiles.R
 import org.lineageos.pcfiles.core.Location
 import org.lineageos.pcfiles.core.Place
@@ -95,6 +96,9 @@ private val SECTIONS: List<Set<PlaceKind>> = listOf(
 /** The network section is always there: it holds the way to add a connection. */
 private val NETWORK_SECTION = SECTIONS.indexOf(setOf(PlaceKind.SHARE))
 
+/** Phones and cameras on USB (MTP) go under the volumes; the section shows when either is there. */
+private val DEVICES_SECTION = SECTIONS.indexOf(setOf(PlaceKind.VOLUME))
+
 @Composable
 fun Sidebar(vm: FilesViewModel, width: Int) {
     val roots by vm.services.roots.collectAsState()
@@ -102,7 +106,9 @@ fun Sidebar(vm: FilesViewModel, width: Int) {
     val shares by vm.services.shares.repository.connections.collectAsState()
     val mounted by vm.services.shares.mounted.collectAsState()
     val working by vm.services.shares.working.collectAsState()
+    val mtpDevices by vm.services.mtpDevices.collectAsState()
     val places = remember(roots, bookmarks, shares) { Places.build(roots, bookmarks, shares) }
+    val alwaysShown = setOfNotNull(NETWORK_SECTION, DEVICES_SECTION.takeIf { mtpDevices.isNotEmpty() })
     val current = vm.currentTab?.location
     Column(
         Modifier.width(width.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainer)
@@ -114,7 +120,7 @@ fun Sidebar(vm: FilesViewModel, width: Int) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         }
         SECTIONS.mapIndexed { index, kinds -> index to places.filter { it.kind in kinds } }
-            .filter { it.second.isNotEmpty() || it.first == NETWORK_SECTION }.forEach { (index, section) ->
+            .filter { it.second.isNotEmpty() || it.first in alwaysShown }.forEach { (index, section) ->
             Text(
                 stringResource(SECTION_TITLES[index]),
                 style = MaterialTheme.typography.labelLarge,
@@ -122,6 +128,7 @@ fun Sidebar(vm: FilesViewModel, width: Int) {
                 modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 6.dp),
             )
             section.forEach { place -> PlaceRow(vm, place, place.location == current, mounted, working) }
+            if (index == DEVICES_SECTION) mtpDevices.forEach { MtpDeviceRow(vm, it) }
             if (index == NETWORK_SECTION) AddShareRow(vm)
         }
     }
@@ -179,6 +186,26 @@ private fun ShareState(vm: FilesViewModel, share: ShareConnection, isMounted: Bo
     if (!isMounted) return
     IconButton(onClick = { vm.disconnectShare(share) }, modifier = Modifier.size(32.dp)) {
         Icon(Icons.Filled.LinkOff, contentDescription = stringResource(R.string.action_disconnect), modifier = Modifier.size(18.dp))
+    }
+}
+
+/** A phone or camera on USB: a click (or a middle click) opens it in DocumentsUI. */
+@Composable
+private fun MtpDeviceRow(vm: FilesViewModel, device: MtpDevice) {
+    val interaction = remember { MutableInteractionSource() }
+    val isHovered by interaction.collectIsHoveredAsState()
+    val background = MaterialTheme.colorScheme.surfaceContainerHighest.takeIf { isHovered } ?: Color.Transparent
+    Row(
+        Modifier.fillMaxWidth().clip(PLACE_SHAPE).background(background)
+            .hoverable(interaction)
+            .clickable { vm.openMtpDevice(device) }
+            .otherButtons(onMiddle = { vm.openMtpDevice(device) })
+            .padding(start = 8.dp, end = 4.dp).height(48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconTile(MTP_DEVICE_ICON, Accent.TERTIARY, size = 32.dp)
+        Spacer(Modifier.width(12.dp))
+        Text(device.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

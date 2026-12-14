@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.SdCard
@@ -106,6 +107,9 @@ val PLACE_ICONS: Map<PlaceKind, ImageVector> = mapOf(
 )
 
 val DEVICE_ICON: ImageVector = Icons.Filled.Computer
+
+/** A phone or camera on USB (MTP). */
+val MTP_DEVICE_ICON: ImageVector = Icons.Filled.PhoneAndroid
 
 /** Volumes: USB drives, SD cards and the rest. */
 private val VOLUME_ICONS: List<Pair<(Place) -> Boolean, ImageVector>> = listOf(

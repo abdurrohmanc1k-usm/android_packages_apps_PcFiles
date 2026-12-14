@@ -46,7 +46,8 @@ Tabs: Ctrl+T opens one, the plus button too.
 - **Look**: the family look of the other PC apps (tonal icon tiles, pill rows, rounded dialogs and menus, Material You colors in light and dark); `ui/Design.kt` holds the shared pieces.
 - **Sidebar**: Recent, Home, Documents, Downloads, Pictures, Music, Videos, Trash; then every mounted volume
   Android exposes (SD cards, USB drives, other partitions vold mounts), with a usage bar and an Eject button for
-  removable ones; then the user's bookmarks (Ctrl+D or the menus; rename, remove). Right click opens, opens in a
+  removable ones, and the phones and cameras plugged in over USB (MTP and PTP), each with its name, which open in
+  DocumentsUI; then the user's bookmarks (Ctrl+D or the menus; rename, remove). Right click opens, opens in a
   new tab or window, shows properties, empties the trash. The sidebar is resizable (drag its edge) and F9 hides it.
 - **Path bar**: one button per folder from Home or the volume (or "Device" for paths outside storage). After going
   up, the deeper folders stay on the bar, dimmed, so you can go back down. Click the empty part or press Ctrl+L to
@@ -167,6 +168,12 @@ them from the app's own `/proc/self/mountinfo` (`core/DiskMounts`); a background
 partition (`sda1`, `nvme0n1p3`) is shown as "<size> volume". Their eject button sends the ordered broadcast
 `org.lineageos.pcdisks.action.UNMOUNT` (extra `path`) to Disks, whose result code says whether it worked.
 
+Phones and cameras on USB (MTP and PTP) have no mounted volume. `MtpDevices` reads the roots of the system's MTP
+documents provider (`DocumentsContract.buildRootsUri("com.android.mtp.documents")`, the list DocumentsUI shows)
+on a background thread and watches that URI with a `ContentObserver`, as DocumentsUI's `ProvidersCache` does, so
+a device appears under Devices when it is plugged in and goes away when it is unplugged. A click opens the
+device's root in DocumentsUI (`ACTION_VIEW` of `vnd.android.document/root`), which browses and copies its files.
+
 `FileShareProvider` (`org.lineageos.pcfiles.files`, not exported) serves the files other apps open, receive or get
 dragged, only under the user's volumes, through URI grants.
 
@@ -192,6 +199,8 @@ dragged, only under the user's volumes, through URI grants.
 - The sidebar lists Desktop, the folder whose files the desktop (Launcher3 of LineageOS for PCs) shows.
 - `etc/pcfiles-sysconfig.xml` (`system_ext/etc/sysconfig`) disables DocumentsUI's `.LauncherActivity` alias with
   `<component-override>`, so there is one "Files" in All Apps.
+- `MANAGE_DOCUMENTS` (signature|role, granted by the platform signature, no privapp entry) reads the MTP
+  provider's roots; `<queries>` names its authority so the provider is visible to the app.
 - `etc/privapp-permissions-pcfiles.xml`: `MOUNT_UNMOUNT_FILESYSTEMS` (eject; Disks' unmount receiver also
   requires it).
 - `etc/default-permissions-pcfiles.xml`: `POST_NOTIFICATIONS` (progress of long operations).
@@ -212,8 +221,9 @@ dragged, only under the user's volumes, through URI grants.
   `ServerFinder`, `ShareService`, `ShareBootReceiver`. `daemon/`: `pc-sharesd` (C), its `.rc` and SELinux files.
 - `src/`: `FilesApplication` and `FilesServices` (what every window shares), `FilesViewModel` (one window: tabs,
   listings, search, selection, the command table), `FileJobs`/`FileOperations`/`JobService` (operations),
-  `StorageAccess`, `FilesSettings`, `FileShareProvider`, `FileLauncher`, `Thumbnails`, `FolderSources` (inotify
-  watcher, recent files), `MainActivity` (intents), and the Compose UI in `ui/`.
+  `StorageAccess`, `MtpDevices` (phones and cameras on USB), `FilesSettings`, `FileShareProvider`, `FileLauncher`,
+  `Thumbnails`, `FolderSources` (inotify watcher, recent files), `MainActivity` (intents), and the Compose UI in
+  `ui/`.
 
 ## Tests
 
@@ -243,10 +253,11 @@ jars of a previous build in `out/soong/.intermediates`; it builds no APK. In Soo
 - Not built with Soong or run on a device yet: only the host tests and the host typecheck have run.
 - Only zip archives are compressed and extracted (java.util.zip); other archives open with whatever app handles
   them.
-- Shares: MTP devices without a mounted volume are not browsed. SMB needs the share's name (shares are not listed
-  from the server); NFS gets the person's uid only through the server's own mapping (use `all_squash` or open
-  permissions); SFTP has password and keyboard-interactive login only (no key files); FTPS and WebDAV trust only
-  the system certificates; WebDAV has Basic login only and does not follow redirects; Kerberos is not supported.
+- Phones and cameras on USB are browsed in DocumentsUI, not in this app's own tabs.
+- Shares: SMB needs the share's name (shares are not listed from the server); NFS gets the person's uid only
+  through the server's own mapping (use `all_squash` or open permissions); SFTP has password and
+  keyboard-interactive login only (no key files); FTPS and WebDAV trust only the system certificates; WebDAV has
+  Basic login only and does not follow redirects; Kerberos is not supported.
   The SFTP, FTP and WebDAV mounts and the mounts' visibility through MediaProvider's FUSE are not tested on a device.
 - The selection rectangle selects among the items on screen; it does not scroll the view.
 - Ctrl and Shift do not change what a drop does (the system drag carries no keys): within a volume items move,

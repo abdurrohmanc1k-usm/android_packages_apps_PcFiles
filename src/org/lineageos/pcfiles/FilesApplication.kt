@@ -31,6 +31,10 @@ class FilesServices(val app: Application) {
     val storage = StorageAccess(app)
     val settings = FilesSettings(app)
     val roots = MutableStateFlow(storage.readRoots())
+
+    /** Phones and cameras on USB (MTP), listed under Devices; they open in DocumentsUI. */
+    val mtp = MtpDevices(app)
+    val mtpDevices = MutableStateFlow<List<MtpDevice>>(emptyList())
     val clipboard = MutableStateFlow<FileClipboard?>(null)
 
     /** Android's clipboard, shared with the desktop: Copy and Cut publish there, a focused window reads it. */
@@ -49,6 +53,8 @@ class FilesServices(val app: Application) {
 
     init {
         storage.watch { roots.value = storage.readRoots() }
+        mtp.watch { mtpDevices.value = mtp.read() }
+        Thread({ mtpDevices.value = mtp.read() }, "pcfiles-mtp-roots").start()
         Thread(shares::refresh, "pcfiles-shares-refresh").start()
     }
 

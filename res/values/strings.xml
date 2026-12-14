@@ -209,6 +209,7 @@
     <string name="message_ejected">“%1$s” can be unplugged.</string>
     <string name="message_unmounted">“%1$s” is unmounted.</string>
     <string name="message_eject_failed">Could not eject “%1$s”.</string>
+    <string name="message_mtp_open_failed">Could not open “%1$s”.</string>
     <plurals name="message_path_copied">
         <item quantity="one">%1$d path copied.</item>
         <item quantity="other">%1$d paths copied.</item>

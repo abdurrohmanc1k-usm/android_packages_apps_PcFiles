@@ -218,6 +218,7 @@
     <string name="message_ejected">„%1$s” może zostać odłączony.</string>
     <string name="message_unmounted">„%1$s” został odmontowany.</string>
     <string name="message_eject_failed">Nie udało się wysunąć „%1$s”.</string>
+    <string name="message_mtp_open_failed">Nie udało się otworzyć „%1$s”.</string>
     <plurals name="message_path_copied">
 		<item quantity="one">Skopiowano %1$d ścieżkę.</item>
 		<item quantity="few">Skopiowano %1$d ścieżki.</item>

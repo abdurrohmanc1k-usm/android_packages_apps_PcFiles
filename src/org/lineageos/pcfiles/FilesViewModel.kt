@@ -944,6 +944,11 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** A phone or camera on USB opens in DocumentsUI (it is not a folder this app can list). */
+    fun openMtpDevice(device: MtpDevice) {
+        if (!services.mtp.open(device)) message(R.string.message_mtp_open_failed, device.name)
+    }
+
     /** Connects when needed, then shows the share's folder. */
     fun openShare(connection: ShareConnection, newTab: Boolean = false) {
         val root = StorageRoots.primary(roots)?.path ?: return
