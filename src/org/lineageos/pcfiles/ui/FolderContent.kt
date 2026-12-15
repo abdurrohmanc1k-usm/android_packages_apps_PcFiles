@@ -29,9 +29,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -41,6 +43,7 @@ import org.lineageos.pcfiles.MenuTarget
 import org.lineageos.pcfiles.PaneState
 import org.lineageos.pcfiles.ViewSettings
 import org.lineageos.pcfiles.core.Box as ItemBox
+import org.lineageos.pcfiles.core.DragSelect
 import org.lineageos.pcfiles.core.FileEntry
 import org.lineageos.pcfiles.core.Location
 import org.lineageos.pcfiles.core.RubberBand
@@ -64,6 +67,9 @@ interface ItemLayout {
     fun visibleBoxes(): Map<Int, ItemBox>
 
     suspend fun reveal(index: Int)
+
+    /** Scrolls by [delta] pixels (a touch drag select at the edge). */
+    suspend fun scrollBy(delta: Float)
 }
 
 /** Everything the list and the grid draw an item with. */
@@ -84,12 +90,43 @@ fun FolderContent(vm: FilesViewModel, pane: PaneState, view: ViewSettings, focus
     var origin by remember { mutableStateOf(Offset.Zero) }
     var band by remember { mutableStateOf<Pair<Offset, Offset>?>(null) }
     var bandBase by remember { mutableStateOf(Selection.NONE) }
+    var rangeBase by remember { mutableStateOf(Selection.NONE) }
+    val haptics = LocalHapticFeedback.current
     var pressedWasSelected by remember { mutableStateOf(false) }
     var isDropHover by remember { mutableStateOf(false) }
     val layoutHolder = remember { arrayOfNulls<ItemLayout>(1) }
     val entries = pane.entries
 
     fun pathAt(index: Int?): String? = index?.let { entries.getOrNull(it)?.path }
+
+    fun openMenuAt(index: Int?, position: Offset) {
+        focus.requestFocus()
+        val path = pathAt(index)
+        if (path != null && !pane.selection.isSelected(path)) vm.click(path, ctrl = false, shift = false)
+        if (path == null) vm.clearSelection()
+        val target = path?.let { MenuTarget.Items } ?: MenuTarget.Background
+        val area = layoutHolder[0]?.originInRoot ?: origin
+        vm.openMenu(target, IntOffset((area.x + position.x).toInt(), (area.y + position.y).toInt()))
+    }
+
+    // Touch (DocumentsUI's model): a tap opens, or toggles in selection mode; a long press selects and starts it.
+    fun onTap(index: Int?) {
+        focus.requestFocus()
+        val entry = index?.let { entries.getOrNull(it) } ?: return vm.clearSelection()
+        if (pane.selection.isSelectionMode) return vm.setSelection(pane.selection.touchToggle(entry.path))
+        vm.openEntries(listOf(entry))
+    }
+
+    // Empty space opens its menu (#283); selected items are dragged, or their menu opens when the finger lifts.
+    fun onHold(index: Int?, position: Offset): Hold {
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        val path = pathAt(index) ?: return Hold.DONE.also { openMenuAt(null, position) }
+        focus.requestFocus()
+        if (pane.selection.isSelected(path)) return Hold.DRAG_ITEMS
+        rangeBase = pane.selection.touchHold(path)
+        vm.setSelection(rangeBase)
+        return Hold.SELECT_RANGE
+    }
 
     val handlers = ItemGestureHandlers(
         onPress = { index, mods ->
@@ -108,15 +145,7 @@ fun FolderContent(vm: FilesViewModel, pane: PaneState, view: ViewSettings, focus
         onMiddleClick = { index ->
             entries.getOrNull(index ?: -1)?.takeIf { it.isDirectory }?.let { vm.openTab(Location.Folder(it.path), select = false) }
         },
-        onSecondaryClick = { index, position ->
-            focus.requestFocus()
-            val path = pathAt(index)
-            if (path != null && !pane.selection.isSelected(path)) vm.click(path, ctrl = false, shift = false)
-            if (path == null) vm.clearSelection()
-            val target = path?.let { MenuTarget.Items } ?: MenuTarget.Background
-            val area = layoutHolder[0]?.originInRoot ?: origin
-            vm.openMenu(target, IntOffset((area.x + position.x).toInt(), (area.y + position.y).toInt()))
-        },
+        onSecondaryClick = ::openMenuAt,
         onDragItem = { index ->
             val path = pathAt(index)
             if (path != null && !pane.selection.isSelected(path)) vm.click(path, ctrl = false, shift = false)
@@ -133,6 +162,9 @@ fun FolderContent(vm: FilesViewModel, pane: PaneState, view: ViewSettings, focus
         },
         onBandEnd = { band = null },
         onZoom = { steps -> vm.services.settings.updateView { v -> v.withZoom(if (steps > 0) v.zoom.zoomIn() else v.zoom.zoomOut()) } },
+        onTap = ::onTap,
+        onHold = ::onHold,
+        onDragSelect = { from, to -> vm.setSelection(DragSelect.apply(rangeBase, pane.paths, from, to)) },
     )
 
     val look = ItemLook(

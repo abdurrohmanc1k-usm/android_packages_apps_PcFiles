@@ -65,6 +65,13 @@ Tabs: Ctrl+T opens one, the plus button too.
 - **Selection**: click, Ctrl+click (toggle), Shift+click (range), Ctrl+Shift+click (add a range), a selection
   rectangle dragged from empty space (Ctrl adds), Ctrl+A, arrows / Home / End / PageUp / PageDown (Shift extends),
   Escape clears. A pill at the bottom right shows the selection and its size.
+- **Touch** (touchscreen and stylus, DocumentsUI's model): a tap opens. A long press on an item selects it and
+  starts selection mode: items show checkboxes and a tap toggles them (unselecting the last one ends it); keep
+  the finger down after the long press and drag it over other items to select the ones in between (at the top
+  or bottom edge the view scrolls). A long press on a selected item followed by a drag starts the drag and drop
+  of the selection, to other apps too; lifting the finger instead opens the selection's menu. A long press on
+  empty space opens its menu. A finger that moves before the long press scrolls. A touchpad is a mouse here
+  (its events come from `SOURCE_MOUSE`, though Android reports its fingers as `TOOL_TYPE_FINGER`).
 - **Clipboard and transfers**: Ctrl+C, Ctrl+X (cut items are dimmed), Ctrl+V, "Paste into folder", between tabs
   and windows, and with the desktop: Copy and Cut also go to Android's clipboard (the files' `content://` URIs,
   copy or cut in the clip's extras, `SystemClipboard`), and a window that gets the focus takes the files the
@@ -90,12 +97,12 @@ Tabs: Ctrl+T opens one, the plus button too.
   as it is, several items go into a folder named after the archive; entries pointing outside are refused);
   Properties (Ctrl+I or Alt+Enter: type, size counted live with items, location, modified, accessed, free space);
   Ctrl+Z undoes rename, move, copy, new folder, compress, extract and trash.
-- **Drag and drop**: dragging items starts a system drag of `content://` URIs, so they go to other tabs (resting
+- **Drag and drop**: dragging items (by touch: a long press on selected items, then a drag) starts a system drag of `content://` URIs, so they go to other tabs (resting
   on a tab switches to it), folders, places, crumbs, other windows of the app and other apps. Within a volume
   items move, to another volume they are copied. Items dropped from other apps are copied in, unless their URI
   names a file of the user's volumes (the desktop's and the media store's URIs tell their path): those move or
   copy like the app's own.
-- **Opening**: double click or Enter opens with the default app ("Open with <app>" in the menu); "Open with other
+- **Opening**: double click, Enter or a tap on a touchscreen opens with the default app ("Open with <app>" in the menu); "Open with other
   app" lists every app for the type, and each Linux app of the containers that opens it ("GIMP (Linux, debian)",
   from PcWayland's `LinuxAppsProvider`; `ACCESS_SHORTCUTS` reads it), which PcWayland's `OpenWithActivity` opens
   with the file (a file of the storage is the same path in the container's home; others are copied in first).
@@ -209,7 +216,7 @@ dragged, only under the user's volumes, through URI grants.
 
 - `core/` (plain Kotlin, no Android): `Paths`, `Locations` (history, location field, up), `Places` and
   `StorageRoots`, `Breadcrumbs`, `FolderTabs` and `TabSession`, `Sorting` (natural order, columns), `Selection`
-  (with keyboard and rubber band), `Shortcuts` (the key table, keys allowed while typing, type to search),
+  (with keyboard, rubber band, touch selection mode and drag select), `Shortcuts` (the key table, keys allowed while typing, type to search),
   `FileTypes`, `Zoom`, `Bookmarks`, `Transfers` (clipboard, rules, drop policy, conflict names), `NameRules`,
   `Formats` (sizes, dates, search matching), `Uris` (content URI paths, external storage document ids),
   `DiskMounts` (Disks' mounts in mountinfo), and the
@@ -259,7 +266,8 @@ jars of a previous build in `out/soong/.intermediates`; it builds no APK. In Soo
   keyboard-interactive login only (no key files); FTPS and WebDAV trust only the system certificates; WebDAV has
   Basic login only and does not follow redirects; Kerberos is not supported.
   The SFTP, FTP and WebDAV mounts and the mounts' visibility through MediaProvider's FUSE are not tested on a device.
-- The selection rectangle selects among the items on screen; it does not scroll the view.
+- The selection rectangle (mouse) selects among the items on screen; it does not scroll the view. The touch
+  drag select does.
 - Ctrl and Shift do not change what a drop does (the system drag carries no keys): within a volume items move,
   across volumes they are copied. Use the clipboard for the other one.
 - Recent is files changed lately (media store) plus files opened from this app, not every app's recent files.

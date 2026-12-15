@@ -39,6 +39,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -157,6 +158,10 @@ fun FileListView(vm: FilesViewModel, pane: PaneState, look: ItemLook, handlers: 
                 val delta = minOf(0, item.offset - info.viewportStartOffset) + maxOf(0, item.offset + item.size - info.viewportEndOffset)
                 if (delta != 0) listState.scrollBy(delta.toFloat())
             }
+
+            override suspend fun scrollBy(delta: Float) {
+                listState.scrollBy(delta)
+            }
         }
     }
     SideEffect {
@@ -170,7 +175,7 @@ fun FileListView(vm: FilesViewModel, pane: PaneState, look: ItemLook, handlers: 
             LazyColumn(
                 state = listState,
                 contentPadding = PaddingValues(top = 4.dp, bottom = 56.dp),
-                modifier = Modifier.fillMaxSize().onGloballyPositioned { origin.value = it.positionInRoot() }.itemGestures(layout::indexAt, handlers),
+                modifier = Modifier.fillMaxSize().onGloballyPositioned { origin.value = it.positionInRoot() }.itemGestures(layout, handlers),
             ) {
                 items(pane.entries, key = { it.path }) { entry ->
                     ListRow(entry, columns, vm, look, pane.selection.focus == entry.path, roots)
@@ -254,6 +259,7 @@ private fun ListRow(entry: FileEntry, columns: List<SortField>, vm: FilesViewMod
         Modifier.fillMaxWidth().height(rowHeight.dp).padding(horizontal = 8.dp, vertical = 1.dp).itemChrome(entry, look, state, isFocused, ROW_SHAPE),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (look.selection.isSelectionMode) SelectionCheck(look.selection.isSelected(entry.path), Modifier.padding(start = 8.dp))
         columns.forEach { field ->
             val width = vm.columnWidths[field] ?: DEFAULT_COLUMN_WIDTHS[field]
             if (width == null) return@forEach NameCell(entry, look)
@@ -310,6 +316,10 @@ fun FileGridView(vm: FilesViewModel, pane: PaneState, look: ItemLook, handlers: 
                 val delta = minOf(0, top - info.viewportStartOffset) + maxOf(0, top + item.size.height - info.viewportEndOffset)
                 if (delta != 0) gridState.scrollBy(delta.toFloat())
             }
+
+            override suspend fun scrollBy(delta: Float) {
+                gridState.scrollBy(delta)
+            }
         }
     }
     SideEffect {
@@ -341,7 +351,7 @@ private fun ItemGrid(
         contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 56.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.fillMaxSize().onGloballyPositioned { origin.value = it.positionInRoot() }.itemGestures(layout::indexAt, handlers),
+        modifier = Modifier.fillMaxSize().onGloballyPositioned { origin.value = it.positionInRoot() }.itemGestures(layout, handlers),
     ) {
         items(pane.entries, key = { it.path }) { entry -> GridCell(entry, look, pane.selection.focus == entry.path) }
     }
@@ -354,20 +364,29 @@ private const val GRID_CELL_MIN = 96
 private fun GridCell(entry: FileEntry, look: ItemLook, isFocused: Boolean) {
     val state = remember { ItemPointerState() }
     val selected = look.selection.isSelected(entry.path)
-    Column(
-        Modifier.fillMaxWidth().itemChrome(entry, look, state, isFocused, CELL_SHAPE).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        FileThumbnail(entry, look.iconSize.dp, showPreview = look.showPreviews)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            entry.name,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            maxLines = if (selected) SELECTED_NAME_LINES else NAME_LINES,
-            overflow = TextOverflow.Ellipsis,
-        )
+    Box(Modifier.fillMaxWidth().itemChrome(entry, look, state, isFocused, CELL_SHAPE)) {
+        Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            FileThumbnail(entry, look.iconSize.dp, showPreview = look.showPreviews)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                entry.name,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                maxLines = if (selected) SELECTED_NAME_LINES else NAME_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (look.selection.isSelectionMode) SelectionCheck(selected, Modifier.align(Alignment.TopStart).padding(4.dp))
     }
+}
+
+/**
+ * The checkbox of an item in touch selection mode. It only shows the state: a tap anywhere on the item toggles
+ * it, through the area's gestures.
+ */
+@Composable
+private fun SelectionCheck(checked: Boolean, modifier: Modifier = Modifier) {
+    Checkbox(checked = checked, onCheckedChange = null, modifier = modifier)
 }
 
 private const val NAME_LINES = 2

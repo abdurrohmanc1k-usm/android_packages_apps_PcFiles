@@ -2,9 +2,10 @@ package org.lineageos.pcfiles.core
 
 /**
  * The selected items of a listing (by path). [anchor] is where a Shift range starts, [focus] the item the
- * keyboard is on.
+ * keyboard is on. [isSelectionMode] is the touch selection mode (DocumentsUI's): a long press starts it, items
+ * show checkboxes and a tap toggles; a click or the last item unselected ends it.
  */
-data class Selection(val selected: Set<String>, val anchor: String?, val focus: String?) {
+data class Selection(val selected: Set<String>, val anchor: String?, val focus: String?, val isSelectionMode: Boolean = false) {
     fun isSelected(path: String): Boolean = path in selected
 
     /** [items] are the listing's paths in screen order. */
@@ -14,15 +15,24 @@ data class Selection(val selected: Set<String>, val anchor: String?, val focus: 
         return Selection(setOf(item), item, item)
     }
 
-    fun selectAll(items: List<String>): Selection = Selection(items.toSet(), anchor, focus)
+    fun selectAll(items: List<String>): Selection = Selection(items.toSet(), anchor, focus, isSelectionMode && items.isNotEmpty())
 
     fun clear(): Selection = NONE
 
     /** After the listing changed: forget what is gone. */
     fun retain(items: Collection<String>): Selection {
         val present = items.toHashSet()
-        return Selection(selected.filterTo(LinkedHashSet()) { it in present }, anchor?.takeIf { it in present },
-            focus?.takeIf { it in present })
+        val kept = selected.filterTo(LinkedHashSet()) { it in present }
+        return Selection(kept, anchor?.takeIf { it in present }, focus?.takeIf { it in present }, isSelectionMode && kept.isNotEmpty())
+    }
+
+    /** Touch: a long press adds [item] and starts selection mode. */
+    fun touchHold(item: String): Selection = Selection(selected + item, item, item, isSelectionMode = true)
+
+    /** Touch, in selection mode: a tap toggles [item]; unselecting the last item ends the mode. */
+    fun touchToggle(item: String): Selection {
+        val toggled = toggle(item)
+        return Selection(toggled, item, item, isSelectionMode = toggled.isNotEmpty())
     }
 
     /** Keyboard: the focus moves to [index]; with Shift the range from the anchor is selected. */
@@ -83,6 +93,18 @@ data class Box(val left: Float, val top: Float, val right: Float, val bottom: Fl
         /** The rectangle between two corners, in any order (the band can be dragged any way). */
         fun spanning(x1: Float, y1: Float, x2: Float, y2: Float) =
             Box(minOf(x1, x2), minOf(y1, y2), maxOf(x1, x2), maxOf(y1, y2))
+    }
+}
+
+/** Touch: a long press on an item, then dragging the finger over others, adds the items between the two (DocumentsUI's drag select). */
+object DragSelect {
+    /** [base] is the selection when the drag began, [from] the pressed item's index and [to] the one under the finger. */
+    fun apply(base: Selection, items: List<String>, from: Int, to: Int): Selection {
+        if (items.isEmpty()) return base
+        val start = from.coerceIn(items.indices)
+        val end = to.coerceIn(items.indices)
+        val range = items.subList(minOf(start, end), maxOf(start, end) + 1)
+        return Selection(base.selected + range, items[start], items[end], isSelectionMode = true)
     }
 }
 
