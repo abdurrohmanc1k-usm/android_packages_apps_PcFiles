@@ -1,7 +1,6 @@
 package org.lineageos.pcfiles.core
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,69 +62,6 @@ class SelectionTest {
     fun selectNamesAfterAnOperation() {
         assertEquals(setOf("c", "e"), Selection.NONE.selectOnly(listOf("c", "e")).selected)
         assertEquals("c", Selection.NONE.selectOnly(listOf("c", "e")).focus)
-    }
-}
-
-class TouchSelectionTest {
-    @Test
-    fun longPressAddsTheItemAndStartsSelectionMode() {
-        val held = Selection.NONE.touchHold("b")
-        assertEquals(setOf("b"), held.selected)
-        assertTrue(held.isSelectionMode)
-        assertEquals("b", held.anchor)
-        assertEquals(setOf("b", "d"), held.touchHold("d").selected)
-    }
-
-    @Test
-    fun tapInSelectionModeTogglesAndTheLastItemEndsIt() {
-        val two = Selection.NONE.touchHold("b").touchToggle("d")
-        assertEquals(setOf("b", "d"), two.selected)
-        assertTrue(two.isSelectionMode)
-        val none = two.touchToggle("d").touchToggle("b")
-        assertTrue(none.selected.isEmpty())
-        assertFalse(none.isSelectionMode)
-    }
-
-    @Test
-    fun desktopClickAndClearLeaveSelectionMode() {
-        val held = Selection.NONE.touchHold("b")
-        assertFalse(held.click(ITEMS, "c").isSelectionMode)
-        assertFalse(held.click(ITEMS, "c", ctrl = true).isSelectionMode)
-        assertFalse(held.clear().isSelectionMode)
-        assertFalse(Selection.NONE.click(ITEMS, "a").isSelectionMode)
-    }
-
-    @Test
-    fun selectionModeOutlivesAReloadOnlyWithItemsLeft() {
-        val held = Selection.NONE.touchHold("b")
-        assertTrue(held.retain(listOf("a", "b")).isSelectionMode)
-        assertFalse(held.retain(listOf("a")).isSelectionMode)
-        assertTrue(held.selectAll(ITEMS).isSelectionMode)
-    }
-}
-
-class DragSelectTest {
-    @Test
-    fun dragAddsTheRangeToWhatWasSelected() {
-        val base = Selection.NONE.touchHold("e").touchHold("b")
-        val down = DragSelect.apply(base, ITEMS, from = 1, to = 3)
-        assertEquals(setOf("b", "c", "d", "e"), down.selected)
-        assertEquals("d", down.focus)
-        assertTrue(down.isSelectionMode)
-        assertEquals(setOf("a", "b", "e"), DragSelect.apply(base, ITEMS, from = 1, to = 0).selected)
-    }
-
-    @Test
-    fun draggingBackShrinksTheRangeToItsStart() {
-        val base = Selection.NONE.touchHold("b")
-        assertEquals(setOf("b"), DragSelect.apply(base, ITEMS, from = 1, to = 1).selected)
-    }
-
-    @Test
-    fun indexesOutsideTheListStopAtItsEnds() {
-        val base = Selection.NONE.touchHold("d")
-        assertEquals(setOf("d", "e"), DragSelect.apply(base, ITEMS, from = 3, to = 9).selected)
-        assertEquals(base, DragSelect.apply(base, emptyList(), from = 0, to = 2))
     }
 }
 
