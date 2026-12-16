@@ -148,8 +148,9 @@ media scanner out of the shares.
   and the label `media_rw_data_file`, owned by `media_rw` (the storage service reads it; `noperm` for cifs,
   access control is the server's). It gets numeric addresses only (the app resolves names), refuses names with
   `/` and options that would add mount options (a comma in the password is doubled as cifs wants), and unmounts
-  every share of a user that is no longer unlocked (`sys.user.<id>.ce_available`), a few seconds after logout. Init
-  unmounts the rest at shutdown. Unmount fails with "in use" while an app has a file open; the app reports it.
+  every share of a user that stopped (its emulated storage, `/mnt/user/<id>/emulated`, is no longer mounted), a
+  few seconds after logout. Init unmounts the rest at shutdown. Unmount fails with "in use" while an app has a file
+  open; the app reports it.
 - **SFTP, FTP, WebDAV** have no kernel client, so Files serves them: `pc-sharesd` opens `/dev/fuse`, mounts it on
   the folder and passes the descriptor to the app, and `FuseServer` (`core/`, plain Kotlin) answers the kernel with
   calls on a `ShareStore` (`SftpStore`, `FtpStore`, `WebDavStore`). Files are read in 1 MiB pieces; a file opened for

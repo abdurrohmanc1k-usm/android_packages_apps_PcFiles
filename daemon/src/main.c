@@ -25,9 +25,6 @@
 #include <sys/un.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#ifdef __ANDROID__
-#include <sys/system_properties.h>
-#endif
 
 #define SOCKET_NAME "pc_sharesd"
 #define ANDROID_SOCKET_ENV "ANDROID_SOCKET_" SOCKET_NAME
@@ -516,13 +513,39 @@ static void serve_client(int sock, const struct env *env)
 
 /* ---- a user that stopped keeps no shares ---------------------------------------------- */
 
-static int is_user_unlocked(unsigned user)
+/* The mount point field of a mountinfo line, unescaped in place; NULL for a line without one. */
+static char *cut_mount_point(char *text)
+{
+	char *p = text;
+	for (int i = 0; i < 4 && p; i++) {
+		p = strchr(p, ' ');
+		p = p ? p + 1 : NULL;
+	}
+	char *end = p ? strchr(p, ' ') : NULL;
+	if (!end)
+		return NULL;
+	*end = 0;
+	unescape_mount_point(p);
+	return p;
+}
+
+/* vold mounts a user's emulated storage (/mnt/user/<user>/emulated) when the user starts and unmounts it when the
+ * user stops. sys.user.<id>.ce_available cannot tell: the system sets it for user 0 only, so with HSUM (user 10)
+ * every share was unmounted again a moment after it was mounted (#388). */
+static int is_user_running(unsigned user)
 {
 #ifdef __ANDROID__
-	char name[PROP_NAME_MAX], value[PROP_VALUE_MAX] = "";
-	snprintf(name, sizeof name, "sys.user.%u.ce_available", user);
-	__system_property_get(name, value);
-	return !strcmp(value, "true");
+	char wanted[64], text[LINE_MAX_LEN];
+	int found = 0;
+	snprintf(wanted, sizeof wanted, "/mnt/user/%u/emulated", user);
+	FILE *f = fopen("/proc/self/mountinfo", "r");
+	while (f && !found && fgets(text, sizeof text, f)) {
+		const char *mount_point = cut_mount_point(text);
+		found = mount_point && !strcmp(mount_point, wanted);
+	}
+	if (f)
+		fclose(f);
+	return found;
 #else
 	(void)user;
 	return 1;
@@ -547,18 +570,9 @@ static void sweep_stopped_users(const struct env *env)
 	char text[LINE_MAX_LEN];
 	FILE *f = fopen("/proc/self/mountinfo", "r");
 	while (f && fgets(text, sizeof text, f)) {
-		char *p = text;
-		for (int i = 0; i < 4 && p; i++) {
-			p = strchr(p, ' ');
-			p = p ? p + 1 : NULL;
-		}
-		char *end = p ? strchr(p, ' ') : NULL;
-		if (!end)
-			continue;
-		*end = 0;
-		unescape_mount_point(p);
-		long user = read_share_user(env->media, p);
-		if (user < 0 || is_user_unlocked((unsigned)user))
+		char *p = cut_mount_point(text);
+		long user = p ? read_share_user(env->media, p) : -1;
+		if (user < 0 || is_user_running((unsigned)user))
 			continue;
 		if (!umount2(p, MNT_DETACH))
 			rmdir(p);

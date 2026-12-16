@@ -9,6 +9,6 @@ permissive pc_sharesd;
 
 # TODO enforcing. cap_sys_admin and mount of cifs, nfs and fuse on media_rw_data_file (the context= mount option
 # labels the files as the storage service expects), cap_chown, create and chown of /data/media/<user>/mnt, reading
-# /data/system/packages.list (packages_list_file), reading sys.user.<id>.ce_available, open of /dev/fuse and
+# /data/system/packages.list (packages_list_file), reading /proc/self/mountinfo, open of /dev/fuse and
 # passing that descriptor to Files (fd use, unix_stream_socket). Files (a platform_app) then needs to connect to
 # the socket and set ctl.start$pc_sharesd, which platform_app.te in this folder allows.
