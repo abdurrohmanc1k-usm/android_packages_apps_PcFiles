@@ -19,6 +19,8 @@ import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Eject
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Info
@@ -58,9 +60,12 @@ import org.lineageos.pcfiles.core.FileEntry
 import org.lineageos.pcfiles.core.FileTypes
 import org.lineageos.pcfiles.core.FilesCommand
 import org.lineageos.pcfiles.core.Location
+import org.lineageos.pcfiles.core.OfflineFolder
 import org.lineageos.pcfiles.core.Place
 import org.lineageos.pcfiles.core.PlaceKind
 import org.lineageos.pcfiles.core.ShareConnection
+import org.lineageos.pcfiles.core.ShareMounts
+import org.lineageos.pcfiles.core.StorageRoots
 import org.lineageos.pcfiles.core.SortField
 import org.lineageos.pcfiles.core.ViewMode
 import org.lineageos.pcfiles.core.folderPath
@@ -166,6 +171,7 @@ private fun itemEntries(vm: FilesViewModel, entries: List<FileEntry>): List<Menu
                 "Ctrl+D",
             ) { vm.toggleBookmark(folder.path) }
         },
+        singleFolder?.takeIf { vm.canKeepOffline(it.path) }?.let { folder -> offlineEntry(vm, folder.path) },
         null,
         MenuEntry(context.getString(R.string.action_trash), Icons.Filled.Delete, "Delete") { vm.trash(entries.map { it.path }) },
         MenuEntry(context.getString(R.string.action_delete_forever), Icons.Filled.DeleteForever, "Shift+Delete") { vm.requestDelete(entries) },
@@ -233,6 +239,7 @@ private fun placeEntries(vm: FilesViewModel, place: Place): List<MenuEntry?> {
         MenuEntry(context.getString(R.string.action_remove_bookmark), Icons.Filled.BookmarkRemove) { folder?.let(vm::toggleBookmark) },
     ).takeIf { place.kind == PlaceKind.BOOKMARK }.orEmpty()
     val share = place.share?.let { shareEntries(vm, it) }.orEmpty()
+    val offline = place.offline?.let { offlineFolderEntries(vm, it) }.orEmpty()
     val eject = listOfNotNull(
         place.root?.takeIf { place.isEjectable }?.let { root -> MenuEntry(context.getString(R.string.action_eject), Icons.Filled.Eject) { vm.eject(root) } },
     )
@@ -243,7 +250,32 @@ private fun placeEntries(vm: FilesViewModel, place: Place): List<MenuEntry?> {
     val properties = listOfNotNull(
         folder?.let { MenuEntry(context.getString(R.string.action_properties), Icons.Filled.Info) { vm.showFolderProperties(it) } },
     )
-    return open + bookmark + share + eject + trash + listOf(null) + properties.takeIf { place.share == null }.orEmpty()
+    return open + bookmark + share + offline + eject + trash + listOf(null) + properties.takeIf { place.share == null }.orEmpty()
+}
+
+/** Keep a folder of a connection on this device, or stop keeping it. */
+@Composable
+private fun offlineEntry(vm: FilesViewModel, path: String): MenuEntry {
+    val context = LocalContext.current
+    val isOffline = vm.isOffline(path)
+    return MenuEntry(
+        context.getString(if (isOffline) R.string.action_stop_offline else R.string.action_keep_offline),
+        Icons.Filled.CloudDone,
+    ) { vm.toggleOffline(path) }
+}
+
+/** Sync now, the charger rule and stopping, for an offline folder of the sidebar. */
+@Composable
+private fun offlineFolderEntries(vm: FilesViewModel, folder: OfflineFolder): List<MenuEntry?> {
+    val context = LocalContext.current
+    return listOf(
+        null,
+        MenuEntry(context.getString(R.string.action_sync_now), Icons.Filled.Refresh) { vm.syncOffline(folder) },
+        MenuEntry(context.getString(R.string.action_offline_charging), checked = folder.onlyWhileCharging) {
+            vm.setOfflineWhileCharging(folder, !folder.onlyWhileCharging)
+        },
+        MenuEntry(context.getString(R.string.action_stop_offline), Icons.Filled.CloudOff) { vm.stopOffline(folder) },
+    )
 }
 
 /** Connect or disconnect, edit and forget a saved share. */
@@ -256,9 +288,12 @@ private fun shareEntries(vm: FilesViewModel, share: ShareConnection): List<MenuE
     } else {
         MenuEntry(context.getString(R.string.action_connect), Icons.Filled.Link) { vm.connectShare(share) }
     }
+    val root = StorageRoots.primary(vm.roots)?.path?.let { ShareMounts.pathFor(it, share) }
+    val keep = root?.takeIf { isMounted && vm.canKeepOffline(it) }?.let { offlineEntry(vm, it) }
     return listOf(
         null,
         toggle,
+        keep,
         MenuEntry(context.getString(R.string.action_edit_connection), Icons.Filled.Edit) { vm.dialog = FilesDialog.ShareEditor(share, share) },
         MenuEntry(context.getString(R.string.action_forget_connection), Icons.Filled.Delete) { vm.requestForgetShare(share) },
     )

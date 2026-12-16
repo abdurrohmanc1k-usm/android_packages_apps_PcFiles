@@ -324,4 +324,30 @@
         <item quantity="one">%1$d share connected</item>
         <item quantity="other">%1$d shares connected</item>
     </plurals>
+    <string name="config_google_client_id" translatable="false"></string>
+    <string name="share_protocol_nextcloud">Nextcloud or ownCloud</string>
+    <string name="share_protocol_nextclouds">Nextcloud or ownCloud (secure)</string>
+    <string name="share_protocol_gdrive">Google Drive</string>
+    <string name="share_web_folder">Folder of the site on the server (optional)</string>
+    <string name="action_sign_in_browser">Sign in with the browser</string>
+    <string name="share_login_waiting">Sign in in the browser. This window continues by itself.</string>
+    <string name="share_login_failed">The sign in did not finish. Check the address and try again.</string>
+    <string name="action_choose_google_account">Choose a Google account</string>
+    <string name="share_google_none">No account chosen.</string>
+    <string name="share_google_account">Account: %1$s</string>
+    <string name="share_problem_no_account">Choose a Google account.</string>
+    <string name="sidebar_offline">Offline</string>
+    <string name="action_keep_offline">Keep offline</string>
+    <string name="action_stop_offline">Stop keeping offline</string>
+    <string name="action_sync_now">Sync now</string>
+    <string name="action_offline_charging">Sync only while charging</string>
+    <string name="offline_waiting">Waiting to sync</string>
+    <string name="offline_syncing">Syncing…</string>
+    <string name="offline_failed">Some files did not sync</string>
+    <string name="offline_synced">Synced %1$s</string>
+    <plurals name="offline_conflicts">
+        <item quantity="one">%1$d conflict kept as two copies</item>
+        <item quantity="other">%1$d conflicts kept as two copies</item>
+    </plurals>
+    <string name="message_offline_started">“%1$s” is kept on this computer. It syncs on networks without a data limit.</string>
 </resources>

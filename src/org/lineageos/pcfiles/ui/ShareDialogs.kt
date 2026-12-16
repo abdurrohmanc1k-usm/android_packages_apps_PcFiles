@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +43,9 @@ import androidx.compose.ui.unit.dp
 import org.lineageos.pcfiles.FilesDialog
 import org.lineageos.pcfiles.FilesViewModel
 import org.lineageos.pcfiles.R
+import org.lineageos.pcfiles.cloud.CloudLoginState
+import org.lineageos.pcfiles.core.CloudServer
+import org.lineageos.pcfiles.core.CloudServers
 import org.lineageos.pcfiles.core.FoundServer
 import org.lineageos.pcfiles.core.ShareConnection
 import org.lineageos.pcfiles.core.ShareProblem
@@ -55,7 +59,12 @@ private val PROTOCOL_NAMES: Map<ShareProtocol, Int> = mapOf(
     ShareProtocol.FTPS to R.string.share_protocol_ftps,
     ShareProtocol.WEBDAV to R.string.share_protocol_webdav,
     ShareProtocol.WEBDAVS to R.string.share_protocol_webdavs,
+    ShareProtocol.NEXTCLOUD to R.string.share_protocol_nextcloud,
+    ShareProtocol.NEXTCLOUDS to R.string.share_protocol_nextclouds,
+    ShareProtocol.GDRIVE to R.string.share_protocol_gdrive,
 )
+
+private const val GOOGLE_HOST = "www.googleapis.com"
 
 private val FOLDER_LABELS: Map<ShareProtocol, Int> = ShareProtocol.entries.associateWith { R.string.share_folder_other } +
     mapOf(ShareProtocol.SMB to R.string.share_folder_smb, ShareProtocol.NFS to R.string.share_folder_nfs)
@@ -67,6 +76,7 @@ private val PROBLEM_TEXTS: Map<ShareProblem, Int> = mapOf(
     ShareProblem.BAD_PORT to R.string.share_problem_bad_port,
     ShareProblem.NO_PATH to R.string.share_problem_no_path,
     ShareProblem.NO_USER to R.string.share_problem_no_user,
+    ShareProblem.NO_ACCOUNT to R.string.share_problem_no_account,
 )
 
 /** What the form holds; turned into a connection when saved. */
@@ -83,8 +93,8 @@ private class ShareForm(start: ShareConnection?) {
     var autoConnect by mutableStateOf(start?.autoConnect ?: false)
 
     fun toConnection(id: String) = ShareConnection(
-        id = id, protocol = protocol, name = name.trim(), host = host.trim(), port = port.trim().toIntOrNull() ?: if (port.isBlank()) 0 else -1,
-        path = path.trim(), user = user.trim(), domain = domain.trim(), isGuest = isGuest && protocol.hasLogin, autoConnect = autoConnect,
+        id = id, protocol = protocol, name = name.trim(), host = if (protocol.isGoogle) GOOGLE_HOST else host.trim(), port = port.trim().toIntOrNull() ?: if (port.isBlank()) 0 else -1,
+        path = path.trim(), user = user.trim(), domain = domain.trim(), isGuest = isGuest && protocol.hasLogin && !protocol.isCloud, autoConnect = autoConnect,
     )
 }
 
@@ -98,11 +108,12 @@ fun ShareEditorDialog(vm: FilesViewModel, dialog: FilesDialog.ShareEditor) {
     val problem = vm.checkShare(connection)
     val hasSavedPassword = existing != null && vm.hasShareSecret(existing)
     val isSignedIn = form.protocol.hasLogin && !form.isGuest
+    CloudSignInEffects(vm, form)
     fun save(connectNow: Boolean) {
         isChecked = true
         if (problem != null) return
         val password = form.password.takeIf { it.isNotEmpty() || existing == null || !hasSavedPassword }
-        vm.saveShare(connection, password.takeIf { form.protocol.hasLogin }, connectNow)
+        vm.saveShare(connection, password.takeIf { form.protocol.hasPassword }, connectNow)
     }
     DialogFrame(
         icon = Icons.Filled.Dns,
@@ -111,26 +122,13 @@ fun ShareEditorDialog(vm: FilesViewModel, dialog: FilesDialog.ShareEditor) {
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ShareProtocol.entries.forEach { protocol ->
+                    ShareProtocol.entries.filter { !it.isGoogle || vm.isDriveAvailable || form.protocol.isGoogle }.forEach { protocol ->
                         FilterChip(selected = form.protocol == protocol, onClick = { form.protocol = protocol },
                             label = { Text(stringResource(PROTOCOL_NAMES.getValue(protocol))) })
                     }
                 }
                 Field(R.string.share_name, form.name) { form.name = it }
-                Field(R.string.share_server, form.host) { form.host = it }
-                TextButton(onClick = { vm.dialog = FilesDialog.ShareFinder(connection, existing) }) { Text(stringResource(R.string.action_find_servers)) }
-                Field(R.string.share_port, form.port, KeyboardType.Number, placeholder = form.protocol.defaultPort.toString()) { form.port = it }
-                Field(FOLDER_LABELS.getValue(form.protocol), form.path) { form.path = it }
-                if (form.protocol == ShareProtocol.NFS) NfsFolders(vm, form.host) { form.path = it }
-                if (form.protocol.hasLogin) {
-                    CheckRow(R.string.share_guest, form.isGuest) { form.isGuest = it }
-                }
-                if (isSignedIn) {
-                    Field(R.string.share_user, form.user) { form.user = it }
-                    Field(R.string.share_password, form.password, KeyboardType.Password, isSecret = true,
-                        hint = stringResource(R.string.share_password_saved).takeIf { hasSavedPassword }) { form.password = it }
-                }
-                if (isSignedIn && form.protocol.hasDomain) Field(R.string.share_domain, form.domain) { form.domain = it }
+                if (form.protocol.isGoogle) GoogleAccount(vm, form) else ServerFields(vm, form, connection, existing, hasSavedPassword, isSignedIn)
                 CheckRow(R.string.share_auto, form.autoConnect) { form.autoConnect = it }
                 problem?.takeIf { isChecked }?.let { Text(stringResource(PROBLEM_TEXTS.getValue(it)), color = MaterialTheme.colorScheme.error) }
             }
@@ -144,6 +142,82 @@ fun ShareEditorDialog(vm: FilesViewModel, dialog: FilesDialog.ShareEditor) {
         },
     )
 }
+
+/** The fields of a server: address, port, folder, and the login of the kinds that have one. */
+@Composable
+private fun ServerFields(
+    vm: FilesViewModel,
+    form: ShareForm,
+    connection: ShareConnection,
+    existing: ShareConnection?,
+    hasSavedPassword: Boolean,
+    isSignedIn: Boolean,
+) {
+    Field(R.string.share_server, form.host) { form.host = it }
+    if (!form.protocol.isCloud) {
+        TextButton(onClick = { vm.dialog = FilesDialog.ShareFinder(connection, existing) }) { Text(stringResource(R.string.action_find_servers)) }
+    }
+    Field(R.string.share_port, form.port, KeyboardType.Number, placeholder = form.protocol.defaultPort.toString()) { form.port = it }
+    if (form.protocol.isBrowserLogin) Field(R.string.share_web_folder, form.domain) { form.domain = it }
+    Field(FOLDER_LABELS.getValue(form.protocol), form.path) { form.path = it }
+    if (form.protocol == ShareProtocol.NFS) NfsFolders(vm, form.host) { form.path = it }
+    if (form.protocol.hasLogin && !form.protocol.isCloud) CheckRow(R.string.share_guest, form.isGuest) { form.isGuest = it }
+    if (form.protocol.isBrowserLogin) BrowserSignIn(vm, form, connection)
+    if (isSignedIn) {
+        Field(R.string.share_user, form.user) { form.user = it }
+        Field(R.string.share_password, form.password, KeyboardType.Password, isSecret = true,
+            hint = stringResource(R.string.share_password_saved).takeIf { hasSavedPassword }) { form.password = it }
+    }
+    if (isSignedIn && form.protocol.hasDomain) Field(R.string.share_domain, form.domain) { form.domain = it }
+}
+
+/** Nextcloud and ownCloud: the sign in happens in the browser, and the app password it returns fills the form. */
+@Composable
+private fun BrowserSignIn(vm: FilesViewModel, form: ShareForm, connection: ShareConnection) {
+    val state = vm.cloudLogin.state
+    val isWaiting = state == CloudLoginState.Waiting
+    TextButton(
+        onClick = { if (isWaiting) vm.cloudLogin.cancel() else vm.cloudLogin.start(connection.toCloudServer()) },
+        enabled = isWaiting || form.host.isNotBlank(),
+    ) { Text(stringResource(if (isWaiting) R.string.action_cancel else R.string.action_sign_in_browser)) }
+    val status = when (state) {
+        CloudLoginState.Waiting -> R.string.share_login_waiting
+        CloudLoginState.Failed -> R.string.share_login_failed
+        else -> null
+    }
+    status?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
+}
+
+/** Google Drive: the account comes from the system's account manager. */
+@Composable
+private fun GoogleAccount(vm: FilesViewModel, form: ShareForm) {
+    TextButton(onClick = { vm.chooseGoogleAccount() }) { Text(stringResource(R.string.action_choose_google_account)) }
+    Text(
+        if (form.user.isBlank()) stringResource(R.string.share_google_none) else stringResource(R.string.share_google_account, form.user),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+/** What the browser sign in and the account chooser hand back goes into the form. */
+@Composable
+private fun CloudSignInEffects(vm: FilesViewModel, form: ShareForm) {
+    val login = vm.cloudLogin.state
+    LaunchedEffect(login) {
+        val done = login as? CloudLoginState.Done ?: return@LaunchedEffect
+        form.user = done.result.loginName
+        form.password = done.result.appPassword
+        vm.cloudLogin.reset()
+    }
+    val account = vm.chosenGoogleAccount
+    LaunchedEffect(account) {
+        account ?: return@LaunchedEffect
+        form.user = account
+        vm.chosenGoogleAccount = null
+    }
+    DisposableEffect(Unit) { onDispose { vm.cloudLogin.cancel() } }
+}
+
+private fun ShareConnection.toCloudServer() = CloudServer(host.trim(), effectivePort, protocol == ShareProtocol.NEXTCLOUDS, CloudServers.normalizeWebRoot(domain))
 
 @Composable
 private fun Field(

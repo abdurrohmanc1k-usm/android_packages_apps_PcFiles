@@ -4,5 +4,7 @@
     <privapp-permissions package="org.lineageos.pcfiles">
         <!-- Eject: StorageManager.unmount of a removable volume. -->
         <permission name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS" />
+        <!-- Google Drive: lists the Google accounts of the system to sign in with. -->
+        <permission name="android.permission.GET_ACCOUNTS_PRIVILEGED" />
     </privapp-permissions>
 </permissions>

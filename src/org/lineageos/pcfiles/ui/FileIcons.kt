@@ -13,6 +13,8 @@ import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Delete
@@ -104,6 +106,7 @@ val PLACE_ICONS: Map<PlaceKind, ImageVector> = mapOf(
     PlaceKind.TRASH to Icons.Filled.Delete,
     PlaceKind.SHARE to Icons.Filled.Dns,
     PlaceKind.BOOKMARK to Icons.Filled.Bookmark,
+    PlaceKind.OFFLINE to Icons.Filled.CloudDone,
 )
 
 val DEVICE_ICON: ImageVector = Icons.Filled.Computer
@@ -120,7 +123,9 @@ private val VOLUME_ICONS: List<Pair<(Place) -> Boolean, ImageVector>> = listOf(
 
 fun volumeIcon(place: Place): ImageVector = VOLUME_ICONS.first { (applies, _) -> applies(place) }.second
 
-fun placeIcon(place: Place): ImageVector = PLACE_ICONS[place.kind] ?: volumeIcon(place)
+/** A cloud account (Nextcloud, Google Drive) has a cloud; the other shares keep the server icon. */
+fun placeIcon(place: Place): ImageVector =
+    Icons.Filled.Cloud.takeIf { place.share?.protocol?.isCloud == true } ?: PLACE_ICONS[place.kind] ?: volumeIcon(place)
 
 @Composable
 private fun kindTint(entry: FileEntry): Color =

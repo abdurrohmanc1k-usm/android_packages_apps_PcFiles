@@ -24,7 +24,14 @@ class HttpAnswer(val status: Int, val headers: Map<String, String>, private val 
  * HTTP/1.1 over a plain or TLS socket, one request per connection. WebDAV needs methods (PROPFIND, MKCOL, MOVE)
  * that HttpURLConnection refuses, and bodies that stream from a file.
  */
-class HttpLink(private val host: String, private val port: Int, private val isSecure: Boolean, private val authorization: String?) {
+class HttpLink(
+    private val host: String,
+    private val port: Int,
+    private val isSecure: Boolean,
+    private val authorization: () -> String?,
+) {
+    constructor(host: String, port: Int, isSecure: Boolean, authorization: String?) : this(host, port, isSecure, { authorization })
+
     fun request(
         method: String,
         path: String,
@@ -32,12 +39,13 @@ class HttpLink(private val host: String, private val port: Int, private val isSe
         body: ByteArray? = null,
         stream: InputStream? = null,
         streamLength: Long = 0,
+        query: String? = null,
     ): HttpAnswer {
         val socket = open()
         try {
             val length = body?.size?.toLong() ?: streamLength
             val out = socket.getOutputStream()
-            out.write(buildHead(method, path, headers, if (body != null || stream != null) length else null).toByteArray(Charsets.UTF_8))
+            out.write(buildHead(method, path, query, headers, if (body != null || stream != null) length else null).toByteArray(Charsets.UTF_8))
             body?.let { out.write(it) }
             stream?.copyTo(out)
             out.flush()
@@ -48,11 +56,12 @@ class HttpLink(private val host: String, private val port: Int, private val isSe
         }
     }
 
-    private fun buildHead(method: String, path: String, headers: Map<String, String>, length: Long?): String = buildString {
-        append("$method ${encodePath(path)} HTTP/1.1\r\n")
+    /** [query] is already encoded (the caller knows its parts); the path is encoded here. */
+    private fun buildHead(method: String, path: String, query: String?, headers: Map<String, String>, length: Long?): String = buildString {
+        append("$method ${encodePath(path)}${query?.let { "?$it" }.orEmpty()} HTTP/1.1\r\n")
         append("Host: $host${if (port == defaultPort()) "" else ":$port"}\r\n")
         append("User-Agent: PcFiles\r\nConnection: close\r\n")
-        authorization?.let { append("Authorization: $it\r\n") }
+        authorization()?.let { append("Authorization: $it\r\n") }
         length?.let { append("Content-Length: $it\r\n") }
         headers.forEach { (name, value) -> append("$name: $value\r\n") }
         append("\r\n")

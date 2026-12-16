@@ -3,6 +3,7 @@ package org.lineageos.pcfiles
 import android.app.Activity
 import android.app.Application
 import android.graphics.Rect
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -47,6 +48,8 @@ import org.lineageos.pcfiles.core.NameProblem
 import org.lineageos.pcfiles.core.NameRules
 import org.lineageos.pcfiles.core.NavKey
 import org.lineageos.pcfiles.core.Navigation
+import org.lineageos.pcfiles.core.OfflineFolder
+import org.lineageos.pcfiles.core.OfflinePaths
 import org.lineageos.pcfiles.core.Paths
 import org.lineageos.pcfiles.core.Place
 import org.lineageos.pcfiles.core.SearchText
@@ -74,6 +77,8 @@ import org.lineageos.pcfiles.core.UndoStep
 import org.lineageos.pcfiles.core.ViewMode
 import org.lineageos.pcfiles.core.ZipArchives
 import org.lineageos.pcfiles.core.folderPath
+import org.lineageos.pcfiles.cloud.CloudLogin
+import org.lineageos.pcfiles.shares.DriveTokens
 import org.lineageos.pcfiles.shares.ServerFinder
 
 /** After an eject: a removable volume can be unplugged, a partition Disks mounted is just unmounted. */
@@ -382,6 +387,9 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
 
     fun openPlace(place: Place, newTab: Boolean = false) {
         place.share?.let { return openShare(it, newTab) }
+        // A pinned folder inside a share that is not connected: connect, then show the folder.
+        place.location.folderPath?.let(::shareOfPath)?.takeIf { it.id !in services.shares.mounted.value }
+            ?.let { return showAfterConnect(it, place.location, newTab) }
         if (newTab) openTab(place.location) else navigate(place.location)
     }
 
@@ -940,9 +948,57 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
         dialog = null
         viewModelScope.launch(Dispatchers.IO) {
             if (connection.id in services.shares.mounted.value) services.shares.disconnect(connection)
+            services.offline.removeConnection(connection.id)
             services.shares.repository.remove(connection.id)
         }
     }
+
+    // Cloud accounts: the sign in, pinned folders inside shares, and offline folders.
+
+    /** The browser sign in of Nextcloud and ownCloud (login flow v2). */
+    val cloudLogin = CloudLogin(viewModelScope) { url ->
+        activityActions.trySend { activity -> runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
+    }
+
+    /** The Google account chosen in the form; the form takes it and clears it. */
+    var chosenGoogleAccount by mutableStateOf<String?>(null)
+
+    val isDriveAvailable: Boolean get() = DriveTokens.isAvailable(getApplication())
+
+    fun chooseGoogleAccount() {
+        activityActions.trySend { activity -> DriveTokens.signIn(activity) { account -> viewModelScope.launch { chosenGoogleAccount = account } } }
+    }
+
+    /** The saved connection a path under ~/mnt belongs to, when its folder can be kept offline (not SMB or NFS). */
+    private fun shareOfPath(path: String): ShareConnection? {
+        val root = StorageRoots.primary(roots)?.path ?: return null
+        val folder = ShareMounts.shareFolderOf(path, root) ?: return null
+        return shareConnections.firstOrNull { ShareMounts.pathFor(root, it) == folder && !it.protocol.isKernelMount }
+    }
+
+    fun canKeepOffline(path: String): Boolean = shareOfPath(path) != null
+
+    fun isOffline(path: String): Boolean = offlineFolderOf(path) != null
+
+    private fun offlineFolderOf(path: String): OfflineFolder? {
+        val share = shareOfPath(path) ?: return null
+        val root = StorageRoots.primary(roots)?.path ?: return null
+        return services.offline.folders.value.find(share.id, OfflinePaths.remoteOf(path, ShareMounts.pathFor(root, share)))
+    }
+
+    fun toggleOffline(path: String) {
+        val share = shareOfPath(path) ?: return
+        val root = StorageRoots.primary(roots)?.path ?: return
+        offlineFolderOf(path)?.let { return services.offline.remove(it.id) }
+        services.offline.add(share, OfflinePaths.remoteOf(path, ShareMounts.pathFor(root, share)), onlyWhileCharging = false)
+        message(R.string.message_offline_started, Paths.name(path))
+    }
+
+    fun syncOffline(folder: OfflineFolder) = services.offline.syncNow(folder.id)
+
+    fun stopOffline(folder: OfflineFolder) = services.offline.remove(folder.id)
+
+    fun setOfflineWhileCharging(folder: OfflineFolder, value: Boolean) = services.offline.setOnlyWhileCharging(folder.id, value)
 
     /** A phone or camera on USB opens in DocumentsUI (it is not a folder this app can list). */
     fun openMtpDevice(device: MtpDevice) {
@@ -952,7 +1008,10 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
     /** Connects when needed, then shows the share's folder. */
     fun openShare(connection: ShareConnection, newTab: Boolean = false) {
         val root = StorageRoots.primary(roots)?.path ?: return
-        val location = Location.Folder(ShareMounts.pathFor(root, connection))
+        showAfterConnect(connection, Location.Folder(ShareMounts.pathFor(root, connection)), newTab)
+    }
+
+    private fun showAfterConnect(connection: ShareConnection, location: Location, newTab: Boolean) {
         val show = { if (newTab) openTab(location) else navigate(location) }
         if (connection.id in services.shares.mounted.value) return show()
         viewModelScope.launch {

@@ -1,16 +1,18 @@
 package org.lineageos.pcfiles.shares
 
 import android.content.Context
+import android.provider.DocumentsContract
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import org.lineageos.pcfiles.cloud.CloudDocumentsProvider
 import org.lineageos.pcfiles.core.ShareConnection
 import org.lineageos.pcfiles.core.ShareStorage
 
 /** The saved connections (preferences, no passwords), their encrypted passwords and the host keys of SFTP servers. */
-class ShareRepository(context: Context) {
+class ShareRepository(val context: Context) {
     private val prefs = context.getSharedPreferences("shares", Context.MODE_PRIVATE)
     private val vault = ShareVault(prefs)
 
@@ -41,7 +43,11 @@ class ShareRepository(context: Context) {
 
     private fun seal(id: String, password: String) = if (password.isEmpty()) vault.remove(id) else vault.seal(id, password)
 
-    private fun write() = prefs.edit().putString(KEY_CONNECTIONS, ShareStorage.encode(_connections.value)).apply()
+    private fun write() {
+        prefs.edit().putString(KEY_CONNECTIONS, ShareStorage.encode(_connections.value)).apply()
+        // The file pickers list the cloud accounts: tell them the roots changed.
+        context.contentResolver.notifyChange(DocumentsContract.buildRootsUri(CloudDocumentsProvider.AUTHORITY), null)
+    }
 
     /** The key (base64) an SFTP server showed the first time; later connections must show the same. */
     fun hostKey(id: String): String? = prefs.getString("hostkey.$id", null)

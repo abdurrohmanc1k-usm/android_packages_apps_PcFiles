@@ -161,6 +161,49 @@ media scanner out of the shares.
   (`BOOT_COMPLETED` of the user, after the storage is unlocked).
 - **Kernel**: SMB and NFS need `CONFIG_CIFS=y` and `CONFIG_NFS_FS=y` (`device/pc/pc_x86_64/kernel/config.d/netshares.config`).
 
+## Cloud storage
+
+Cloud accounts are connections like the network shares (same form, same Network section of the sidebar, same
+`~/mnt/<name>` folder served through FUSE by a `ShareStore`), so browsing, open, copy, rename, delete and new folder
+work as for any share. Their icon is a cloud.
+
+| Kind | How it signs in | Store |
+|---|---|---|
+| Nextcloud or ownCloud (also "secure") | **Login flow v2**: "Sign in with the browser" opens the server's page, the person signs in there and the app collects an app password by polling; no password is typed into Files | `NextcloudStore`: WebDAV at `remote.php/dav/files/<user>` through `WebDavStore` |
+| Google Drive | the system's Google account (`AccountManager`, Google Play services or microG) | `DriveStore`: Drive v3 REST, ranges for reads, resumable uploads, Delete goes to Drive's trash |
+| Any WebDAV server | the existing WebDAV kinds | `WebDavStore` |
+
+- **Credentials** go to `ShareVault` (AES-256 GCM key in the Android Keystore), like every share password. Drive has
+  no password: tokens come from the account manager and are cached in memory only.
+- **Subfolder installs** (https://example.org/cloud): the "Folder of the site" field holds `/cloud`.
+- **Google Drive** is shown in the form only when `config_google_client_id` (`res/values/strings.xml`, empty by
+  default; a product overlay of `org.lineageos.pcfiles` sets it) is not empty and the system has a Google
+  authenticator. Files needs no secret: Google checks the app's package name and signing key against an OAuth client of
+  type Android. The owner registers, in Google Cloud: a project with the Drive API on; an OAuth consent screen with the
+  scope `https://www.googleapis.com/auth/drive` (restricted: public use needs Google's verification, before it only
+  listed test users can sign in); an OAuth client of type **Android** with package name `org.lineageos.pcfiles` and the
+  SHA-1 of the platform release certificate (`keytool -printcert -file platform.x509.pem`); then puts that client's ID
+  in the overlay. microG ships the same Google authenticator (`AuthManager`), so the same flow applies; it is untested
+  there. Google Docs, Sheets and Slides are not listed (no bytes to read).
+- **Pinned folders**: Add to bookmarks (Ctrl+D) works for any folder, local or inside a share. Clicking one inside a
+  share that is not connected connects it first.
+- **Offline folders**: "Keep offline" on a folder (or on a connected account) copies it to `Cloud/<connection>/<folder>`
+  and lists it in the sidebar's **Offline** section with its state (waiting, syncing, synced, failed) and the
+  conflicts kept. A WorkManager job (`OfflineWorker`) runs every 6 hours on an unmetered network, and also on the
+  charger when "Sync only while charging" is on in the entry's menu; "Sync now" runs at once on any network. The sync
+  (`OfflineSyncer`, `core/`) reads the server by itself, so the share need not be mounted. A file changed on one side
+  goes to the other; changed on both, the local file is renamed `name (conflict <date>).ext`, the server's file comes
+  down under the name, and both are on both sides. A file deleted on the server is deleted here unless it changed here;
+  a file deleted here comes back. "Stop keeping offline" leaves the local copy as an ordinary folder. Only connections
+  served by the app (not SMB or NFS) can be kept offline.
+- **File pickers**: `CloudDocumentsProvider` (`org.lineageos.pcfiles.cloud`, readable only by the system's picker)
+  lists each cloud account as a root of DocumentsUI and other apps' pickers: browse, open (downloaded to the cache),
+  save (uploaded when the app closes the file), create, rename and delete.
+- **Permissions**: `GET_ACCOUNTS_PRIVILEGED` (privapp entry) lists the Google accounts; WorkManager adds its own.
+  `Android.bp` gains `androidx.work_work-runtime`.
+- **Later**: Dropbox and OneDrive (own REST stores behind the same `ShareStore`, OAuth in the browser), Google Docs
+  export, an offline file-level state badge.
+
 ## Storage access
 
 The app reads and writes the user's volumes with `java.io` under its all files access

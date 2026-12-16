@@ -12,6 +12,7 @@ import org.lineageos.pcfiles.core.ShareMounts
 import org.lineageos.pcfiles.core.StorageRoots
 import org.lineageos.pcfiles.core.TrashCans
 import org.lineageos.pcfiles.core.UndoHistory
+import org.lineageos.pcfiles.cloud.OfflineManager
 import org.lineageos.pcfiles.shares.ShareManager
 
 class FilesApplication : Application() {
@@ -50,6 +51,9 @@ class FilesServices(val app: Application) {
 
     /** The network shares: saved connections, and what is mounted under ~/mnt. */
     val shares = ShareManager(app, ::onSharesChanged)
+
+    /** Folders of the connections kept on this device (README, "Cloud storage"). */
+    val offline = OfflineManager(app, shares, { StorageRoots.primary(roots.value)?.path }) { changes.tryEmit(setOf(it)) }
 
     init {
         storage.watch { roots.value = storage.readRoots() }

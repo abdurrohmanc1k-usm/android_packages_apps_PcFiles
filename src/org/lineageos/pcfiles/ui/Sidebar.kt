@@ -1,6 +1,7 @@
 package org.lineageos.pcfiles.ui
 
 import android.view.PointerIcon as AndroidPointerIcon
+import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -48,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +60,11 @@ import org.lineageos.pcfiles.MenuTarget
 import org.lineageos.pcfiles.MtpDevice
 import org.lineageos.pcfiles.R
 import org.lineageos.pcfiles.core.Location
+import org.lineageos.pcfiles.core.OfflineFolder
+import org.lineageos.pcfiles.core.OfflinePlace
+import org.lineageos.pcfiles.core.OfflineState
+import org.lineageos.pcfiles.core.OfflineStatus
+import org.lineageos.pcfiles.core.Paths
 import org.lineageos.pcfiles.core.Place
 import org.lineageos.pcfiles.core.PlaceKind
 import org.lineageos.pcfiles.core.Places
@@ -73,11 +80,13 @@ private val PLACE_ACCENTS: Map<PlaceKind, Accent> = mapOf(
     PlaceKind.TRASH to Accent.ERROR,
     PlaceKind.VOLUME to Accent.TERTIARY,
     PlaceKind.BOOKMARK to Accent.PRIMARY,
+    PlaceKind.OFFLINE to Accent.TERTIARY,
 )
 
 /** The header over each section of the sidebar; the first one (places) has none after the title. */
 private val SECTION_TITLES: List<Int> = listOf(
     R.string.sidebar_places, R.string.sidebar_devices, R.string.sidebar_bookmarks, R.string.sidebar_network,
+    R.string.sidebar_offline,
 )
 private const val MIN_SIDEBAR = 160
 private const val MAX_SIDEBAR = 420
@@ -91,6 +100,7 @@ private val SECTIONS: List<Set<PlaceKind>> = listOf(
     setOf(PlaceKind.VOLUME),
     setOf(PlaceKind.BOOKMARK),
     setOf(PlaceKind.SHARE),
+    setOf(PlaceKind.OFFLINE),
 )
 
 /** The network section is always there: it holds the way to add a connection. */
@@ -107,7 +117,9 @@ fun Sidebar(vm: FilesViewModel, width: Int) {
     val mounted by vm.services.shares.mounted.collectAsState()
     val working by vm.services.shares.working.collectAsState()
     val mtpDevices by vm.services.mtpDevices.collectAsState()
-    val places = remember(roots, bookmarks, shares) { Places.build(roots, bookmarks, shares) }
+    val offlineFolders by vm.services.offline.folders.collectAsState()
+    val offlinePlaces = remember(roots, shares, offlineFolders) { offlinePlacesOf(vm, offlineFolders.items, shares) }
+    val places = remember(roots, bookmarks, shares, offlinePlaces) { Places.build(roots, bookmarks, shares, offlinePlaces) }
     val alwaysShown = setOfNotNull(NETWORK_SECTION, DEVICES_SECTION.takeIf { mtpDevices.isNotEmpty() })
     val current = vm.currentTab?.location
     Column(
@@ -176,7 +188,42 @@ private fun PlaceRow(vm: FilesViewModel, place: Place, isCurrent: Boolean, mount
             }
         }
         if (place.kind == PlaceKind.VOLUME) VolumeUsage(vm, place)
+        place.offline?.let { OfflineStatusLine(vm, it) }
     }
+}
+
+/** The offline folders with a local copy to open: the folder's name, or its connection's for the whole account. */
+private fun offlinePlacesOf(vm: FilesViewModel, folders: List<OfflineFolder>, shares: List<ShareConnection>): List<OfflinePlace> =
+    folders.mapNotNull { folder ->
+        val share = shares.firstOrNull { it.id == folder.connectionId } ?: return@mapNotNull null
+        val local = vm.services.offline.localFolderOf(folder) ?: return@mapNotNull null
+        OfflinePlace(folder, local, Paths.name(folder.remotePath).takeIf { folder.remotePath != "/" } ?: share.name)
+    }
+
+/** What an offline folder is doing: waiting, syncing, when it last synced, and the conflicts kept as two copies. */
+@Composable
+private fun OfflineStatusLine(vm: FilesViewModel, folder: OfflineFolder) {
+    val statuses by vm.services.offline.status.collectAsState()
+    val status = statuses[folder.id] ?: OfflineStatus()
+    val context = LocalContext.current
+    val text = when (status.state) {
+        OfflineState.WAITING -> context.getString(R.string.offline_waiting)
+        OfflineState.SYNCING -> context.getString(R.string.offline_syncing)
+        OfflineState.FAILED -> context.getString(R.string.offline_failed)
+        OfflineState.UP_TO_DATE -> context.getString(
+            R.string.offline_synced,
+            DateUtils.getRelativeTimeSpanString(status.lastSyncAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS),
+        )
+    }
+    val conflicts = if (status.conflicts > 0) context.resources.getQuantityString(R.plurals.offline_conflicts, status.conflicts, status.conflicts) else ""
+    Text(
+        listOf(text, conflicts).filter { it.isNotEmpty() }.joinToString(". "),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(start = 44.dp, end = 12.dp, bottom = 8.dp),
+    )
 }
 
 /** A share's state: a spinner while it connects or disconnects, a button to disconnect when it is connected. */

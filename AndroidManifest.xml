@@ -26,6 +26,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Google Drive: the Google accounts of the system (the account manager shows only the visible ones). -->
+    <uses-permission android:name="android.permission.GET_ACCOUNTS_PRIVILEGED" />
     <!-- Opening an APK starts the package installer. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
@@ -171,5 +173,17 @@
             android:authorities="org.lineageos.pcfiles.files"
             android:exported="false"
             android:grantUriPermissions="true" />
+
+        <!-- The cloud accounts as roots of the system's file pickers (only the system's picker may call it). -->
+        <provider
+            android:name=".cloud.CloudDocumentsProvider"
+            android:authorities="org.lineageos.pcfiles.cloud"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
     </application>
 </manifest>

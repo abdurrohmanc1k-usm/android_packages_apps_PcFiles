@@ -12,6 +12,9 @@ object ShareStores {
         ShareProtocol.FTPS to { connection, password, _ -> FtpStore.open(connection, password) },
         ShareProtocol.WEBDAV to { connection, password, _ -> WebDavStore.open(connection, password) },
         ShareProtocol.WEBDAVS to { connection, password, _ -> WebDavStore.open(connection, password) },
+        ShareProtocol.NEXTCLOUD to { connection, password, _ -> NextcloudStore.open(connection, password) },
+        ShareProtocol.NEXTCLOUDS to { connection, password, _ -> NextcloudStore.open(connection, password) },
+        ShareProtocol.GDRIVE to { connection, _, repository -> DriveStore.open(DriveTokens(repository.context, connection.user)) },
     )
 
     fun open(connection: ShareConnection, password: String, repository: ShareRepository): ShareStore =

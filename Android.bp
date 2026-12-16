@@ -47,6 +47,8 @@ android_app {
         "androidx.compose.material_material-icons-core",
         "androidx.compose.material_material-icons-extended",
         "kotlinx_coroutines_android",
+        // Offline folders of the cloud accounts sync from WorkManager.
+        "androidx.work_work-runtime",
         // Network shares: SFTP (JSch) and FTP (Commons Net); SMB and NFS are mounted by pc-sharesd.
         "jsch",
         "apache-commons-net-ftp",

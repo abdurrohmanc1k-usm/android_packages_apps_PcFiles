@@ -23,7 +23,7 @@ object StorageRoots {
     fun primary(roots: List<StorageRoot>): StorageRoot? = roots.firstOrNull { it.isPrimary }
 }
 
-enum class PlaceKind { RECENT, HOME, DESKTOP, DOCUMENTS, DOWNLOADS, PICTURES, MUSIC, VIDEOS, TRASH, VOLUME, BOOKMARK, SHARE }
+enum class PlaceKind { RECENT, HOME, DESKTOP, DOCUMENTS, DOWNLOADS, PICTURES, MUSIC, VIDEOS, TRASH, VOLUME, BOOKMARK, SHARE, OFFLINE }
 
 /** A sidebar entry. [label] is set for volumes and bookmarks; the other kinds have a fixed text. */
 data class Place(
@@ -33,7 +33,11 @@ data class Place(
     val isEjectable: Boolean = false,
     val root: StorageRoot? = null,
     val share: ShareConnection? = null,
+    val offline: OfflineFolder? = null,
 )
+
+/** An offline folder as the sidebar lists it: its local copy and the name shown. */
+data class OfflinePlace(val folder: OfflineFolder, val localPath: String, val label: String)
 
 object Places {
     /** The standard folders of the user's storage (Android's names: Download, Movies; the desktop's Desktop). */
@@ -46,7 +50,12 @@ object Places {
         PlaceKind.VIDEOS to "Movies",
     )
 
-    fun build(roots: List<StorageRoot>, bookmarks: Bookmarks, shares: List<ShareConnection> = emptyList()): List<Place> {
+    fun build(
+        roots: List<StorageRoot>,
+        bookmarks: Bookmarks,
+        shares: List<ShareConnection> = emptyList(),
+        offline: List<OfflinePlace> = emptyList(),
+    ): List<Place> {
         val home = StorageRoots.primary(roots)
         val homePlaces = home?.let { buildHomePlaces(it) }.orEmpty()
         val volumes = roots.filterNot { it.isPrimary }.map { root ->
@@ -55,8 +64,11 @@ object Places {
         val marks = bookmarks.items.map { Place(PlaceKind.BOOKMARK, Location.Folder(it.path), it.label) }
         val network = home?.let { buildSharePlaces(it, shares) }.orEmpty()
         return listOf(Place(PlaceKind.RECENT, Location.Recent)) + homePlaces +
-            Place(PlaceKind.TRASH, Location.Trash) + volumes + marks + network
+            Place(PlaceKind.TRASH, Location.Trash) + volumes + marks + network + offlinePlaces(offline)
     }
+
+    private fun offlinePlaces(offline: List<OfflinePlace>): List<Place> =
+        offline.map { Place(PlaceKind.OFFLINE, Location.Folder(it.localPath), it.label, offline = it.folder) }
 
     /** A saved share is a folder under the user's storage once it is mounted (see [ShareMounts]). */
     private fun buildSharePlaces(home: StorageRoot, shares: List<ShareConnection>): List<Place> = shares.map { share ->

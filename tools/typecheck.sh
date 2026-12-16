@@ -11,7 +11,7 @@ M=$TOP/prebuilts/sdk/current/androidx/m2repository/androidx
 INTER=$TOP/out/soong/.intermediates
 rm -rf "$WORK" && mkdir -p "$WORK/libs" "$WORK/gen"
 
-for a in $(cd "$M" && ls -d compose/*/* lifecycle/* activity/* savedstate/* navigationevent/* core/core \
+for a in $(cd "$M" && ls -d compose/*/* lifecycle/* activity/* savedstate/* navigationevent/* core/core work/work-runtime \
            collection/collection-jvm annotation/annotation-jvm annotation/annotation-experimental); do
   v=$(ls "$M/$a" | sort -V | tail -1)
   for f in "$M/$a/$v"/*; do
@@ -57,6 +57,8 @@ NET=$TOP/external/apache-commons-net/src/main/java/org/apache/commons/net
 javac -J-Xmx700m -nowarn -d "$WORK/netlibs" @"$WORK/jsch.txt" @"$WORK/net.txt" 2>&1 | grep -v '^Note' || true
 jar cf "$WORK/libs/netshares.jar" -C "$WORK/netlibs" .
 CP=$(ls "$WORK"/libs/*.jar | tr '\n' ':')
+# WorkManager (offline folders) returns Guava's ListenableFuture.
+CP=$CP$TOP/prebuilts/tools/common/m2/repository/com/google/guava/guava/listenablefuture/1.0/listenablefuture-1.0.jar:
 CP=$CP$INTER/external/kotlinx.coroutines/kotlinx_coroutines/linux_glibc_common/combined/kotlinx_coroutines.jar
 CP=$CP:$INTER/frameworks/base/framework-minus-apex/android_common/combined/framework.jar
 # android.system.Os (the mount watcher) is libcore's, in the ART module.

@@ -324,4 +324,30 @@
         <item quantity="one">%1$d compartilhamento conectado</item>
         <item quantity="other">%1$d compartilhamentos conectados</item>
     </plurals>
+    <string name="config_google_client_id" translatable="false"></string>
+    <string name="share_protocol_nextcloud">Nextcloud ou ownCloud</string>
+    <string name="share_protocol_nextclouds">Nextcloud ou ownCloud (seguro)</string>
+    <string name="share_protocol_gdrive">Google Drive</string>
+    <string name="share_web_folder">Pasta do site no servidor (opcional)</string>
+    <string name="action_sign_in_browser">Entrar pelo navegador</string>
+    <string name="share_login_waiting">Entre pelo navegador. Esta janela continua sozinha.</string>
+    <string name="share_login_failed">A entrada não terminou. Confira o endereço e tente de novo.</string>
+    <string name="action_choose_google_account">Escolher uma conta Google</string>
+    <string name="share_google_none">Nenhuma conta escolhida.</string>
+    <string name="share_google_account">Conta: %1$s</string>
+    <string name="share_problem_no_account">Escolha uma conta Google.</string>
+    <string name="sidebar_offline">Offline</string>
+    <string name="action_keep_offline">Manter offline</string>
+    <string name="action_stop_offline">Parar de manter offline</string>
+    <string name="action_sync_now">Sincronizar agora</string>
+    <string name="action_offline_charging">Sincronizar só carregando</string>
+    <string name="offline_waiting">Aguardando para sincronizar</string>
+    <string name="offline_syncing">Sincronizando…</string>
+    <string name="offline_failed">Alguns arquivos não sincronizaram</string>
+    <string name="offline_synced">Sincronizado %1$s</string>
+    <plurals name="offline_conflicts">
+        <item quantity="one">%1$d conflito mantido como duas cópias</item>
+        <item quantity="other">%1$d conflitos mantidos como duas cópias</item>
+    </plurals>
+    <string name="message_offline_started">“%1$s” fica guardada neste computador. Ela sincroniza em redes sem limite de dados.</string>
 </resources>

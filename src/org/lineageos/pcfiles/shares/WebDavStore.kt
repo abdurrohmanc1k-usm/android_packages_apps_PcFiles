@@ -163,7 +163,7 @@ class WebDavStore private constructor(private val link: HttpLink, private val ba
     }
 }
 
-private fun java.io.InputStream.readNBytesCompat(length: Int): ByteArray {
+internal fun java.io.InputStream.readNBytesCompat(length: Int): ByteArray {
     val buffer = ByteArray(length)
     var done = 0
     while (done < length) {
@@ -174,7 +174,7 @@ private fun java.io.InputStream.readNBytesCompat(length: Int): ByteArray {
     return buffer.copyOf(done)
 }
 
-private fun java.io.InputStream.skipFully(count: Long) {
+internal fun java.io.InputStream.skipFully(count: Long) {
     var left = count
     val scratch = ByteArray(minOf(count, SKIP_BUFFER.toLong()).toInt().coerceAtLeast(1))
     while (left > 0) {

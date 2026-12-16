@@ -4,7 +4,12 @@ package org.lineageos.pcfiles.core
  * The kinds of network share. SMB and NFS are mounted by the kernel (pc-sharesd); the others are served by this
  * app through FUSE (see [FuseServer]), which pc-sharesd mounts. [defaultPort] is used while the port is 0.
  */
-enum class ShareProtocol(val defaultPort: Int, val isKernelMount: Boolean, val hasDomain: Boolean = false) {
+enum class ShareProtocol(
+    val defaultPort: Int,
+    val isKernelMount: Boolean,
+    val hasDomain: Boolean = false,
+    val isCloud: Boolean = false,
+) {
     SMB(445, isKernelMount = true, hasDomain = true),
     NFS(2049, isKernelMount = true),
     SFTP(22, isKernelMount = false),
@@ -12,16 +17,33 @@ enum class ShareProtocol(val defaultPort: Int, val isKernelMount: Boolean, val h
     FTPS(21, isKernelMount = false),
     WEBDAV(80, isKernelMount = false),
     WEBDAVS(443, isKernelMount = false),
+
+    /** Nextcloud and ownCloud: WebDAV under remote.php/dav, signed in from the browser (login flow v2). */
+    NEXTCLOUD(80, isKernelMount = false, isCloud = true),
+    NEXTCLOUDS(443, isKernelMount = false, isCloud = true),
+
+    /** Google Drive: its REST API, signed in with the account of the system (see CloudAccounts). */
+    GDRIVE(443, isKernelMount = false, isCloud = true),
     ;
 
     /** NFS has no logins (the server trusts the machine); the others may be asked as a guest. */
     val hasLogin: Boolean get() = this != NFS
+
+    /** Nextcloud signs in from the browser; the app password it returns is saved like any password. */
+    val isBrowserLogin: Boolean get() = this == NEXTCLOUD || this == NEXTCLOUDS
+
+    /** Google Drive has no password: the system's account gives the access token. */
+    val isGoogle: Boolean get() = this == GDRIVE
+
+    val hasPassword: Boolean get() = hasLogin && !isGoogle
 }
 
 /**
  * A saved connection. The password is not here: it lives encrypted in the vault. [path] is the share (SMB: "share"
  * or "share/folder"), the export (NFS: "/srv/files") or the folder to start in (the others, "/" when empty).
- * [port] 0 means the protocol's default.
+ * [port] 0 means the protocol's default. [domain] is the SMB domain, and for Nextcloud the folder the site lives in
+ * on its server ("/cloud" for https://example.org/cloud, empty at the root). Google Drive keeps the account's
+ * address in [user].
  */
 data class ShareConnection(
     val id: String,
@@ -97,7 +119,7 @@ object ShareStorage {
 }
 
 /** What the person typed in the connection form, checked before it is saved. */
-enum class ShareProblem { NO_NAME, NAME_TAKEN, NO_HOST, BAD_PORT, NO_PATH, NO_USER }
+enum class ShareProblem { NO_NAME, NAME_TAKEN, NO_HOST, BAD_PORT, NO_PATH, NO_USER, NO_ACCOUNT }
 
 object ShareRules {
     private val HOST = Regex("[A-Za-z0-9._:\\-\\[\\]]+")
@@ -110,8 +132,9 @@ object ShareRules {
             !HOST.matches(connection.host.trim()) to ShareProblem.NO_HOST,
             (connection.port !in 0..MAX_PORT) to ShareProblem.BAD_PORT,
             (connection.protocol.isKernelMount && connection.path.isBlank()) to ShareProblem.NO_PATH,
-            (connection.protocol.hasLogin && !connection.isGuest && connection.user.isBlank() && connection.protocol != ShareProtocol.SMB) to
-                ShareProblem.NO_USER,
+            (connection.protocol.hasLogin && !connection.protocol.isGoogle && !connection.isGuest && connection.user.isBlank() &&
+                connection.protocol != ShareProtocol.SMB) to ShareProblem.NO_USER,
+            (connection.protocol.isGoogle && connection.user.isBlank()) to ShareProblem.NO_ACCOUNT,
         )
         return rules.firstOrNull { it.first }?.second
     }
