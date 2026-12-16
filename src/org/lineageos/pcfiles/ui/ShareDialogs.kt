@@ -44,6 +44,7 @@ import org.lineageos.pcfiles.FilesDialog
 import org.lineageos.pcfiles.FilesViewModel
 import org.lineageos.pcfiles.R
 import org.lineageos.pcfiles.cloud.CloudLoginState
+import org.lineageos.pcfiles.shares.OAuthProvider
 import org.lineageos.pcfiles.core.CloudServer
 import org.lineageos.pcfiles.core.CloudServers
 import org.lineageos.pcfiles.core.FoundServer
@@ -61,9 +62,9 @@ private val PROTOCOL_NAMES: Map<ShareProtocol, Int> = mapOf(
     ShareProtocol.WEBDAVS to R.string.share_protocol_webdavs,
     ShareProtocol.NEXTCLOUD to R.string.share_protocol_nextcloud,
     ShareProtocol.NEXTCLOUDS to R.string.share_protocol_nextclouds,
-    ShareProtocol.GDRIVE to R.string.share_protocol_gdrive,
     ShareProtocol.ONEDRIVE to R.string.share_protocol_onedrive,
     ShareProtocol.DROPBOX to R.string.share_protocol_dropbox,
+    ShareProtocol.GOOGLEDRIVE to R.string.share_protocol_gdrive,
 )
 
 private val FOLDER_LABELS: Map<ShareProtocol, Int> = ShareProtocol.entries.associateWith { R.string.share_folder_other } +
@@ -76,8 +77,8 @@ private val PROBLEM_TEXTS: Map<ShareProblem, Int> = mapOf(
     ShareProblem.BAD_PORT to R.string.share_problem_bad_port,
     ShareProblem.NO_PATH to R.string.share_problem_no_path,
     ShareProblem.NO_USER to R.string.share_problem_no_user,
-    ShareProblem.NO_ACCOUNT to R.string.share_problem_no_account,
     ShareProblem.NOT_SIGNED_IN to R.string.share_problem_not_signed_in,
+    ShareProblem.NO_CLIENT to R.string.share_problem_no_client,
 )
 
 /** What the form holds; turned into a connection when saved. */
@@ -89,6 +90,7 @@ private class ShareForm(start: ShareConnection?) {
     var path by mutableStateOf(start?.path.orEmpty())
     var user by mutableStateOf(start?.user.orEmpty())
     var password by mutableStateOf("")
+    var secret by mutableStateOf("")
     var domain by mutableStateOf(start?.domain.orEmpty())
     var isGuest by mutableStateOf(start?.isGuest ?: false)
     var autoConnect by mutableStateOf(start?.autoConnect ?: false)
@@ -105,6 +107,8 @@ fun ShareEditorDialog(vm: FilesViewModel, dialog: FilesDialog.ShareEditor) {
     val id = remember(dialog) { existing?.id ?: vm.newShareId() }
     val form = remember(dialog) { ShareForm(dialog.draft ?: existing) }
     var isChecked by remember { mutableStateOf(false) }
+    var isHowToShown by remember { mutableStateOf(false) }
+    if (isHowToShown) HowToDialog(vm, form.protocol) { isHowToShown = false }
     val connection = form.toConnection(id)
     val problem = vm.checkShare(connection)
     val hasSavedPassword = existing != null && vm.hasShareSecret(existing)
@@ -114,7 +118,10 @@ fun ShareEditorDialog(vm: FilesViewModel, dialog: FilesDialog.ShareEditor) {
         isChecked = true
         if (problem != null) return
         val password = form.password.takeIf { it.isNotEmpty() || existing == null || !hasSavedPassword }
-        vm.saveShare(connection, password.takeIf { form.protocol.hasPassword }, connectNow)
+        val saved = password.takeIf { form.protocol.hasPassword }
+        // OneDrive, Dropbox and Drive keep the refresh token and the client secret in one vault entry.
+        val packed = if (form.protocol.isOAuth && !saved.isNullOrEmpty()) OAuthProvider.pack(saved, form.secret.trim()) else saved
+        vm.saveShare(connection, packed, connectNow)
     }
     DialogFrame(
         icon = Icons.Filled.Dns,
@@ -123,15 +130,19 @@ fun ShareEditorDialog(vm: FilesViewModel, dialog: FilesDialog.ShareEditor) {
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ShareProtocol.entries.filter { vm.isAvailable(it) || form.protocol == it }.forEach { protocol ->
-                        FilterChip(selected = form.protocol == protocol, onClick = { form.protocol = protocol },
+                    ShareProtocol.entries.forEach { protocol ->
+                        FilterChip(selected = form.protocol == protocol, onClick = {
+                                form.protocol = protocol
+                                // A service that needs the person's own app opens its steps first.
+                                if (protocol.isOAuth && existing == null) isHowToShown = true
+                            },
                             label = { Text(stringResource(PROTOCOL_NAMES.getValue(protocol))) })
                     }
                 }
                 Field(R.string.share_name, form.name) { form.name = it }
+                if (hasHowTo(form.protocol) && !form.protocol.isOAuth) TextButton(onClick = { isHowToShown = true }) { Text(stringResource(R.string.action_howto)) }
                 when {
-                    form.protocol.isGoogle -> GoogleAccount(vm, form)
-                    form.protocol.isOAuth -> OAuthAccount(vm, form)
+                    form.protocol.isOAuth -> OAuthAccount(vm, form) { isHowToShown = true }
                     else -> ServerFields(vm, form, connection, existing, hasSavedPassword, isSignedIn)
                 }
                 CheckRow(R.string.share_auto, form.autoConnect) { form.autoConnect = it }
@@ -193,28 +204,30 @@ private fun BrowserSignIn(vm: FilesViewModel, form: ShareForm, connection: Share
     status?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
 }
 
-/** Google Drive: the account comes from the system's account manager. */
-@Composable
-private fun GoogleAccount(vm: FilesViewModel, form: ShareForm) {
-    TextButton(onClick = { vm.chooseGoogleAccount() }) { Text(stringResource(R.string.action_choose_google_account)) }
-    Text(
-        if (form.user.isBlank()) stringResource(R.string.share_google_none) else stringResource(R.string.share_google_account, form.user),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
 /** OneDrive and Dropbox: the account signs in in the browser; the form shows which one did. */
 @Composable
-private fun OAuthAccount(vm: FilesViewModel, form: ShareForm) {
+private fun OAuthAccount(vm: FilesViewModel, form: ShareForm, onHowTo: () -> Unit) {
+    // The client is the person's own (README, "Cloud storage"); How to connect shows how to get its id.
+    TextButton(onClick = onHowTo) { Text(stringResource(R.string.action_howto_ids)) }
+    LaunchedEffect(form.protocol) {
+        if (form.domain.startsWith("/")) form.domain = ""
+    }
+    val needsSecret = form.protocol == ShareProtocol.GOOGLEDRIVE
+    Field(R.string.share_client_id, form.domain) { form.domain = it }
+    if (needsSecret) Field(R.string.share_client_secret, form.secret) { form.secret = it }
     val isWaiting = vm.cloudLogin.state == CloudLoginState.Waiting
-    TextButton(onClick = { if (isWaiting) vm.cloudLogin.cancel() else vm.signInWithBrowser(form.protocol) }) {
+    val isReady = form.domain.isNotBlank() && (!needsSecret || form.secret.isNotBlank())
+    TextButton(
+        onClick = { if (isWaiting) vm.cloudLogin.cancel() else vm.signInWithBrowser(form.protocol, form.domain, form.secret) },
+        enabled = isWaiting || isReady,
+    ) {
         Text(stringResource(if (isWaiting) R.string.action_cancel else R.string.action_sign_in_browser))
     }
     val status = when {
         isWaiting -> stringResource(R.string.share_login_waiting)
         vm.cloudLogin.state == CloudLoginState.Failed -> stringResource(R.string.share_login_failed)
-        form.user.isBlank() -> stringResource(R.string.share_google_none)
-        else -> stringResource(R.string.share_google_account, form.user)
+        form.user.isBlank() -> stringResource(R.string.share_account_none)
+        else -> stringResource(R.string.share_account, form.user)
     }
     Text(status, style = MaterialTheme.typography.bodyMedium)
 }
@@ -228,12 +241,6 @@ private fun CloudSignInEffects(vm: FilesViewModel, form: ShareForm) {
         form.user = done.user
         form.password = done.password
         vm.cloudLogin.reset()
-    }
-    val account = vm.chosenGoogleAccount
-    LaunchedEffect(account) {
-        account ?: return@LaunchedEffect
-        form.user = account
-        vm.chosenGoogleAccount = null
     }
     DisposableEffect(Unit) { onDispose { vm.cloudLogin.cancel() } }
 }

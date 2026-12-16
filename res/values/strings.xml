@@ -324,7 +324,6 @@
         <item quantity="one">%1$d share connected</item>
         <item quantity="other">%1$d shares connected</item>
     </plurals>
-    <string name="config_google_client_id" translatable="false"></string>
     <string name="share_protocol_nextcloud">Nextcloud or ownCloud</string>
     <string name="share_protocol_nextclouds">Nextcloud or ownCloud (secure)</string>
     <string name="share_protocol_gdrive">Google Drive</string>
@@ -332,10 +331,6 @@
     <string name="action_sign_in_browser">Sign in with the browser</string>
     <string name="share_login_waiting">Sign in in the browser. This window continues by itself.</string>
     <string name="share_login_failed">The sign in did not finish. Check the address and try again.</string>
-    <string name="action_choose_google_account">Choose a Google account</string>
-    <string name="share_google_none">No account chosen.</string>
-    <string name="share_google_account">Account: %1$s</string>
-    <string name="share_problem_no_account">Choose a Google account.</string>
     <string name="sidebar_offline">Offline</string>
     <string name="action_keep_offline">Keep offline</string>
     <string name="action_stop_offline">Stop keeping offline</string>
@@ -350,10 +345,53 @@
         <item quantity="other">%1$d conflicts kept as two copies</item>
     </plurals>
     <string name="message_offline_started">“%1$s” is kept on this computer. It syncs on networks without a data limit.</string>
-    <string name="config_onedrive_client_id" translatable="false"></string>
-    <string name="config_dropbox_app_key" translatable="false"></string>
-    <string name="config_google_drive_scope" translatable="false">https://www.googleapis.com/auth/drive</string>
     <string name="share_protocol_onedrive">OneDrive</string>
     <string name="share_protocol_dropbox">Dropbox</string>
     <string name="share_problem_not_signed_in">Sign in with the browser first.</string>
+    <string name="action_howto">How to connect</string>
+    <string name="action_open_console">Open the console</string>
+    <string name="action_copy_address">Copy the address</string>
+    <string name="howto_title">How to connect</string>
+    <string name="share_client_id">Client ID or app key</string>
+    <string name="share_client_secret">Client secret</string>
+    <string name="share_problem_no_client">Enter the client ID. The steps in How to connect show where to find it.</string>
+    <string name="howto_gdrive_1">Open the Google Cloud console and create a project. Any name works.</string>
+    <string name="howto_gdrive_2">In the project, open APIs and services, then Library, and turn on Google Drive API.</string>
+    <string name="howto_gdrive_3">Open the OAuth consent screen. Choose External, fill in the app name and your email, and add yourself as a test user.</string>
+    <string name="howto_gdrive_4">On the same screen, set the publishing status to In production. If you skip this, Google ends the sign in every 7 days. Google warns that the app is not verified. That is expected for your own app: choose Continue.</string>
+    <string name="howto_gdrive_5">Open Credentials, tap Create credentials, then OAuth client ID, and choose Desktop app as the type.</string>
+    <string name="howto_gdrive_6">Copy the client ID and the client secret into Files, then tap Sign in with the browser.</string>
+    <string name="howto_onedrive_1">Open the Microsoft Entra admin center, go to App registrations and tap New registration.</string>
+    <string name="howto_onedrive_2">Give it a name. For supported account types, choose any organizational directory and personal Microsoft accounts.</string>
+    <string name="howto_onedrive_3">Under Redirect URI, choose Mobile and desktop applications, enter the address below and register.</string>
+    <string name="howto_onedrive_4">Open Authentication and turn on Allow public client flows.</string>
+    <string name="howto_onedrive_5">Open API permissions and add the Microsoft Graph delegated permissions Files.ReadWrite, offline_access and User.Read.</string>
+    <string name="howto_onedrive_6">Copy the Application (client) ID from the Overview page into Files and tap Sign in with the browser.</string>
+    <string name="howto_dropbox_1">Open the Dropbox App Console and tap Create app.</string>
+    <string name="howto_dropbox_2">Choose Scoped access, then Full Dropbox, and give the app a name.</string>
+    <string name="howto_dropbox_3">On the Settings tab, add the address below under Redirect URIs.</string>
+    <string name="howto_dropbox_4">On the Permissions tab, tick files.metadata.read, files.metadata.write, files.content.read, files.content.write and account_info.read, then submit.</string>
+    <string name="howto_dropbox_5">Copy the App key from the Settings tab into Files and tap Sign in with the browser.</string>
+    <string name="howto_nextcloud_1">Enter the address of your server, for example cloud.example.org. Choose the secure kind if it uses https.</string>
+    <string name="howto_nextcloud_2">If the site lives in a folder of the server, such as example.org/cloud, enter that folder in its field.</string>
+    <string name="howto_nextcloud_3">Tap Sign in with the browser, sign in on your server\'s page and allow Files.</string>
+    <string name="howto_nextcloud_4">Come back to Files. The user and password fill in by themselves. Tap Save.</string>
+    <string name="howto_webdav_1">Enter the address of the WebDAV server. Choose the secure kind if it uses https.</string>
+    <string name="howto_webdav_2">Enter the folder to open, or leave it empty for the main folder.</string>
+    <string name="howto_webdav_3">Enter your user and password, then tap Connect. If the service uses two step sign in, use an app password.</string>
+    <string name="howto_smb_1">Enter the name or address of the computer or NAS that shares the folder.</string>
+    <string name="howto_smb_2">Enter the name of the shared folder, for example Documents.</string>
+    <string name="howto_smb_3">Enter your user and password, or choose guest, then tap Connect.</string>
+    <string name="howto_nfs_1">Enter the name or address of the NFS server.</string>
+    <string name="howto_nfs_2">Tap List folders to pick one, or type the folder on the server, for example /srv/files.</string>
+    <string name="howto_nfs_3">Tap Connect. NFS has no password: the server decides by the address of this computer.</string>
+    <string name="howto_sftp_1">Enter the address of the server. The port is 22 unless your server uses another.</string>
+    <string name="howto_sftp_2">Enter your user and password.</string>
+    <string name="howto_sftp_3">Tap Connect. The first time, Files remembers the server. If it ever changes, Files warns you before connecting.</string>
+    <string name="howto_ftp_1">Enter the address of the FTP server. Choose FTP with TLS if the server supports it.</string>
+    <string name="howto_ftp_2">Enter your user and password, or choose guest.</string>
+    <string name="howto_ftp_3">Tap Connect.</string>
+    <string name="action_howto_ids">How to get these</string>
+    <string name="share_account_none">No account signed in.</string>
+    <string name="share_account">Account: %1$s</string>
 </resources>

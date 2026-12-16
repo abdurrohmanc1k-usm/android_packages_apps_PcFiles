@@ -26,8 +26,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Google Drive: the Google accounts of the system (the account manager shows only the visible ones). -->
-    <uses-permission android:name="android.permission.GET_ACCOUNTS_PRIVILEGED" />
     <!-- Opening an APK starts the package installer. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 

@@ -79,7 +79,6 @@ import org.lineageos.pcfiles.core.ViewMode
 import org.lineageos.pcfiles.core.ZipArchives
 import org.lineageos.pcfiles.core.folderPath
 import org.lineageos.pcfiles.cloud.CloudLogin
-import org.lineageos.pcfiles.shares.DriveTokens
 import org.lineageos.pcfiles.shares.OAuthProvider
 import org.lineageos.pcfiles.shares.ServerFinder
 
@@ -962,22 +961,13 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
         activityActions.trySend { activity -> runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
     }
 
-    /** The Google account chosen in the form; the form takes it and clears it. */
-    var chosenGoogleAccount by mutableStateOf<String?>(null)
-
-    /** A service shows in the connection form when its sign in is set up on this system. */
-    fun isAvailable(protocol: ShareProtocol): Boolean = when {
-        protocol.isGoogle -> DriveTokens.isAvailable(getApplication())
-        protocol.isOAuth -> OAuthProvider.isAvailable(getApplication(), protocol)
-        else -> true
+    fun signInWithBrowser(protocol: ShareProtocol, clientId: String, secret: String) {
+        OAuthProvider.of(protocol)?.let { cloudLogin.start(it, clientId.trim(), secret.trim()) }
     }
 
-    fun signInWithBrowser(protocol: ShareProtocol) {
-        OAuthProvider.of(protocol)?.let { cloudLogin.start(getApplication(), it) }
-    }
-
-    fun chooseGoogleAccount() {
-        activityActions.trySend { activity -> DriveTokens.signIn(activity) { account -> viewModelScope.launch { chosenGoogleAccount = account } } }
+    /** A page of a cloud console, for the "How to connect" steps. */
+    fun openUrl(url: String) {
+        activityActions.trySend { activity -> runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
     }
 
     /** The saved connection a path under ~/mnt belongs to, when its folder can be kept offline (not SMB or NFS). */

@@ -22,12 +22,13 @@ enum class ShareProtocol(
     NEXTCLOUD(80, isKernelMount = false, isCloud = true),
     NEXTCLOUDS(443, isKernelMount = false, isCloud = true),
 
-    /** Google Drive: its REST API, signed in with the account of the system (see CloudAccounts). */
-    GDRIVE(443, isKernelMount = false, isCloud = true),
 
     /** OneDrive (Microsoft Graph) and Dropbox: REST stores, signed in from the browser with OAuth and PKCE. */
     ONEDRIVE(443, isKernelMount = false, isCloud = true),
     DROPBOX(443, isKernelMount = false, isCloud = true),
+
+    /** Google Drive with the person's own OAuth client (like rclone): client id in [ShareConnection.domain]. */
+    GOOGLEDRIVE(443, isKernelMount = false, isCloud = true),
     ;
 
     /** NFS has no logins (the server trusts the machine); the others may be asked as a guest. */
@@ -36,20 +37,18 @@ enum class ShareProtocol(
     /** Nextcloud signs in from the browser; the app password it returns is saved like any password. */
     val isBrowserLogin: Boolean get() = this == NEXTCLOUD || this == NEXTCLOUDS
 
-    /** Google Drive has no password: the system's account gives the access token. */
-    val isGoogle: Boolean get() = this == GDRIVE
 
     /** OneDrive and Dropbox keep the refresh token the browser sign in returned where a password would be. */
-    val isOAuth: Boolean get() = this == ONEDRIVE || this == DROPBOX
+    val isOAuth: Boolean get() = this == ONEDRIVE || this == DROPBOX || this == GOOGLEDRIVE
 
     /** The account of the system (Google) or of the browser sign in (OAuth): no user or password typed here. */
-    val isAccountLogin: Boolean get() = isGoogle || isOAuth
+    val isAccountLogin: Boolean get() = isOAuth
 
-    val hasPassword: Boolean get() = hasLogin && !isGoogle
+    val hasPassword: Boolean get() = hasLogin
 
     /** The one server of a cloud service, so the form asks no address. */
     val fixedHost: String? get() = when (this) {
-        GDRIVE -> "www.googleapis.com"
+        GOOGLEDRIVE -> "www.googleapis.com"
         ONEDRIVE -> "graph.microsoft.com"
         DROPBOX -> "api.dropboxapi.com"
         else -> null
@@ -137,7 +136,7 @@ object ShareStorage {
 }
 
 /** What the person typed in the connection form, checked before it is saved. */
-enum class ShareProblem { NO_NAME, NAME_TAKEN, NO_HOST, BAD_PORT, NO_PATH, NO_USER, NO_ACCOUNT, NOT_SIGNED_IN }
+enum class ShareProblem { NO_NAME, NAME_TAKEN, NO_HOST, BAD_PORT, NO_PATH, NO_USER, NOT_SIGNED_IN, NO_CLIENT }
 
 object ShareRules {
     private val HOST = Regex("[A-Za-z0-9._:\\-\\[\\]]+")
@@ -152,7 +151,7 @@ object ShareRules {
             (connection.protocol.isKernelMount && connection.path.isBlank()) to ShareProblem.NO_PATH,
             (connection.protocol.hasLogin && !connection.protocol.isAccountLogin && !connection.isGuest && connection.user.isBlank() &&
                 connection.protocol != ShareProtocol.SMB) to ShareProblem.NO_USER,
-            (connection.protocol.isGoogle && connection.user.isBlank()) to ShareProblem.NO_ACCOUNT,
+            (connection.protocol.isOAuth && connection.domain.isBlank()) to ShareProblem.NO_CLIENT,
             (connection.protocol.isOAuth && connection.user.isBlank()) to ShareProblem.NOT_SIGNED_IN,
         )
         return rules.firstOrNull { it.first }?.second

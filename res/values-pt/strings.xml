@@ -324,7 +324,6 @@
         <item quantity="one">%1$d compartilhamento conectado</item>
         <item quantity="other">%1$d compartilhamentos conectados</item>
     </plurals>
-    <string name="config_google_client_id" translatable="false"></string>
     <string name="share_protocol_nextcloud">Nextcloud ou ownCloud</string>
     <string name="share_protocol_nextclouds">Nextcloud ou ownCloud (seguro)</string>
     <string name="share_protocol_gdrive">Google Drive</string>
@@ -332,10 +331,6 @@
     <string name="action_sign_in_browser">Entrar pelo navegador</string>
     <string name="share_login_waiting">Entre pelo navegador. Esta janela continua sozinha.</string>
     <string name="share_login_failed">A entrada não terminou. Confira o endereço e tente de novo.</string>
-    <string name="action_choose_google_account">Escolher uma conta Google</string>
-    <string name="share_google_none">Nenhuma conta escolhida.</string>
-    <string name="share_google_account">Conta: %1$s</string>
-    <string name="share_problem_no_account">Escolha uma conta Google.</string>
     <string name="sidebar_offline">Offline</string>
     <string name="action_keep_offline">Manter offline</string>
     <string name="action_stop_offline">Parar de manter offline</string>
@@ -350,10 +345,53 @@
         <item quantity="other">%1$d conflitos mantidos como duas cópias</item>
     </plurals>
     <string name="message_offline_started">“%1$s” fica guardada neste computador. Ela sincroniza em redes sem limite de dados.</string>
-    <string name="config_onedrive_client_id" translatable="false"></string>
-    <string name="config_dropbox_app_key" translatable="false"></string>
-    <string name="config_google_drive_scope" translatable="false">https://www.googleapis.com/auth/drive</string>
     <string name="share_protocol_onedrive">OneDrive</string>
     <string name="share_protocol_dropbox">Dropbox</string>
     <string name="share_problem_not_signed_in">Entre pelo navegador primeiro.</string>
+    <string name="action_howto">Como conectar</string>
+    <string name="action_open_console">Abrir o console</string>
+    <string name="action_copy_address">Copiar o endereço</string>
+    <string name="howto_title">Como conectar</string>
+    <string name="share_client_id">ID do cliente ou chave do app</string>
+    <string name="share_client_secret">Chave secreta do cliente</string>
+    <string name="share_problem_no_client">Informe o ID do cliente. Os passos em Como conectar mostram onde achá-lo.</string>
+    <string name="howto_gdrive_1">Abra o console do Google Cloud e crie um projeto. Qualquer nome serve.</string>
+    <string name="howto_gdrive_2">No projeto, abra APIs e serviços, depois Biblioteca, e ative a Google Drive API.</string>
+    <string name="howto_gdrive_3">Abra a tela de consentimento OAuth. Escolha Externo, preencha o nome do app e o seu e-mail, e adicione você mesmo como usuário de teste.</string>
+    <string name="howto_gdrive_4">Na mesma tela, mude o status de publicação para Em produção. Sem isso, o Google encerra a entrada a cada 7 dias. O Google avisa que o app não foi verificado. Isso é esperado para o seu próprio app: escolha Continuar.</string>
+    <string name="howto_gdrive_5">Abra Credenciais, toque em Criar credenciais, depois ID do cliente OAuth, e escolha App para computador como tipo.</string>
+    <string name="howto_gdrive_6">Copie o ID do cliente e a chave secreta do cliente para o Arquivos e toque em Entrar pelo navegador.</string>
+    <string name="howto_onedrive_1">Abra o centro de administração do Microsoft Entra, vá em Registros de aplicativo e toque em Novo registro.</string>
+    <string name="howto_onedrive_2">Dê um nome. Em tipos de conta com suporte, escolha qualquer diretório organizacional e contas pessoais da Microsoft.</string>
+    <string name="howto_onedrive_3">Em URI de redirecionamento, escolha Aplicativos móveis e de desktop, digite o endereço abaixo e registre.</string>
+    <string name="howto_onedrive_4">Abra Autenticação e ative Permitir fluxos de cliente público.</string>
+    <string name="howto_onedrive_5">Abra Permissões de API e adicione as permissões delegadas do Microsoft Graph Files.ReadWrite, offline_access e User.Read.</string>
+    <string name="howto_onedrive_6">Copie o ID do aplicativo (cliente) da página Visão geral para o Arquivos e toque em Entrar pelo navegador.</string>
+    <string name="howto_dropbox_1">Abra o Console de apps do Dropbox e toque em Create app.</string>
+    <string name="howto_dropbox_2">Escolha Scoped access, depois Full Dropbox, e dê um nome ao app.</string>
+    <string name="howto_dropbox_3">Na aba Settings, adicione o endereço abaixo em Redirect URIs.</string>
+    <string name="howto_dropbox_4">Na aba Permissions, marque files.metadata.read, files.metadata.write, files.content.read, files.content.write e account_info.read, e envie.</string>
+    <string name="howto_dropbox_5">Copie a App key da aba Settings para o Arquivos e toque em Entrar pelo navegador.</string>
+    <string name="howto_nextcloud_1">Digite o endereço do seu servidor, por exemplo nuvem.exemplo.org. Escolha o tipo seguro se ele usa https.</string>
+    <string name="howto_nextcloud_2">Se o site fica numa pasta do servidor, como exemplo.org/nuvem, digite essa pasta no campo dela.</string>
+    <string name="howto_nextcloud_3">Toque em Entrar pelo navegador, entre na página do seu servidor e permita o Arquivos.</string>
+    <string name="howto_nextcloud_4">Volte ao Arquivos. O usuário e a senha são preenchidos sozinhos. Toque em Salvar.</string>
+    <string name="howto_webdav_1">Digite o endereço do servidor WebDAV. Escolha o tipo seguro se ele usa https.</string>
+    <string name="howto_webdav_2">Digite a pasta a abrir, ou deixe vazio para a pasta principal.</string>
+    <string name="howto_webdav_3">Digite o usuário e a senha e toque em Conectar. Se o serviço usa verificação em duas etapas, use uma senha de app.</string>
+    <string name="howto_smb_1">Digite o nome ou o endereço do computador ou NAS que compartilha a pasta.</string>
+    <string name="howto_smb_2">Digite o nome da pasta compartilhada, por exemplo Documentos.</string>
+    <string name="howto_smb_3">Digite o usuário e a senha, ou escolha convidado, e toque em Conectar.</string>
+    <string name="howto_nfs_1">Digite o nome ou o endereço do servidor NFS.</string>
+    <string name="howto_nfs_2">Toque em Listar pastas para escolher uma, ou digite a pasta no servidor, por exemplo /srv/arquivos.</string>
+    <string name="howto_nfs_3">Toque em Conectar. O NFS não tem senha: o servidor decide pelo endereço deste computador.</string>
+    <string name="howto_sftp_1">Digite o endereço do servidor. A porta é 22, a menos que o seu servidor use outra.</string>
+    <string name="howto_sftp_2">Digite o usuário e a senha.</string>
+    <string name="howto_sftp_3">Toque em Conectar. Na primeira vez, o Arquivos guarda a identidade do servidor. Se ela mudar, o Arquivos avisa antes de conectar.</string>
+    <string name="howto_ftp_1">Digite o endereço do servidor FTP. Escolha FTP com TLS se o servidor suportar.</string>
+    <string name="howto_ftp_2">Digite o usuário e a senha, ou escolha convidado.</string>
+    <string name="howto_ftp_3">Toque em Conectar.</string>
+    <string name="action_howto_ids">Como obter estes</string>
+    <string name="share_account_none">Nenhuma conta conectada.</string>
+    <string name="share_account">Conta: %1$s</string>
 </resources>

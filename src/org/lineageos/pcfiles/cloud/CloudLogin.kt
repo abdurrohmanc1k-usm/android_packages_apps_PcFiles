@@ -1,6 +1,5 @@
 package org.lineageos.pcfiles.cloud
 
-import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -48,13 +47,13 @@ class CloudLogin(private val scope: CoroutineScope, private val openBrowser: (St
     }
 
     /** OneDrive and Dropbox: the same wait, with the browser coming back to localhost. */
-    fun start(context: Context, provider: OAuthProvider) {
+    fun start(provider: OAuthProvider, clientId: String, secret: String) {
         cancel()
         state = CloudLoginState.Waiting
         job = scope.launch {
             state = withContext(Dispatchers.IO) {
                 try {
-                    OAuthLogin(context, provider).run(openBrowser).let { CloudLoginState.Done(it.account, it.refreshToken) }
+                    OAuthLogin(provider, clientId, secret).run(openBrowser).let { CloudLoginState.Done(it.account, it.refreshToken) }
                 } catch (_: Exception) {
                     CloudLoginState.Failed
                 }

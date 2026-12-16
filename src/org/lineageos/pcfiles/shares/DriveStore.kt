@@ -20,7 +20,7 @@ import org.lineageos.pcfiles.core.ShareStore
  * name; the first one found wins), reads are ranges of the file, writes are resumable uploads, and Delete moves
  * to Drive's trash. Google Docs, Sheets and Slides have no bytes to read and are not listed.
  */
-class DriveStore private constructor(private val tokens: DriveTokens) : ShareStore {
+class DriveStore private constructor(private val tokens: TokenSource) : ShareStore {
     private val link = HttpLink(HOST, PORT, true) { "Bearer ${tokens.token()}" }
     private val ids = HashMap<String, String>().apply { put("/", DriveQueries.ROOT_ID) }
 
@@ -194,6 +194,6 @@ class DriveStore private constructor(private val tokens: DriveTokens) : ShareSto
         private val JSON_HEADERS = mapOf("Content-Type" to "application/json; charset=UTF-8")
 
         /** Checks the sign in before the share is mounted. */
-        fun open(tokens: DriveTokens): DriveStore = DriveStore(tokens).also { store -> store.getJson("$FILES/${DriveQueries.ROOT_ID}", "fields=id") }
+        fun open(tokens: TokenSource): DriveStore = DriveStore(tokens).also { store -> store.getJson("$FILES/${DriveQueries.ROOT_ID}", "fields=id") }
     }
 }

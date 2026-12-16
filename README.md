@@ -170,23 +170,28 @@ work as for any share. Their icon is a cloud.
 | Kind | How it signs in | Store |
 |---|---|---|
 | Nextcloud or ownCloud (also "secure") | **Login flow v2**: "Sign in with the browser" opens the server's page, the person signs in there and the app collects an app password by polling; no password is typed into Files | `NextcloudStore`: WebDAV at `remote.php/dav/files/<user>` through `WebDavStore` |
-| Google Drive | the system's Google account (`AccountManager`, Google Play services or microG) | `DriveStore`: Drive v3 REST, ranges for reads, resumable uploads, Delete goes to Drive's trash |
+| Google Drive | OAuth 2 with PKCE in the browser (redirect `http://127.0.0.1:53682/`) with the person's own Desktop app client (client ID and secret, like rclone) | `DriveStore`: Drive v3 REST, ranges for reads, resumable uploads, Delete goes to Drive's trash |
 | OneDrive | OAuth 2 with PKCE in the browser (redirect `http://localhost:53682/`); the refresh token is saved like a password | `OneDriveStore`: Microsoft Graph, by path, upload sessions, recycle bin |
 | Dropbox | same, with `token_access_type=offline` | `DropboxStore`: API v2, upload sessions, deleted files |
 | Any WebDAV server | the existing WebDAV kinds | `WebDavStore` |
 
-- **Credentials** go to `ShareVault` (AES-256 GCM key in the Android Keystore), like every share password. Drive has
-  no password: tokens come from the account manager and are cached in memory only.
+- **Credentials** go to `ShareVault` (AES-256 GCM key in the Android Keystore), like every share password. For the
+  OAuth services the vault entry holds the refresh token and the client secret; the client ID is the connection's
+  `domain`. Access tokens stay in memory.
 - **Subfolder installs** (https://example.org/cloud): the "Folder of the site" field holds `/cloud`.
-- **Google Drive** is shown in the form only when `config_google_client_id` (`res/values/strings.xml`, empty by
-  default; a product overlay of `org.lineageos.pcfiles` sets it) is not empty and the system has a Google
-  authenticator. Files needs no secret: Google checks the app's package name and signing key against an OAuth client of
-  type Android. The owner registers, in Google Cloud: a project with the Drive API on; an OAuth consent screen with the
-  scope `https://www.googleapis.com/auth/drive` (restricted: public use needs Google's verification, before it only
-  listed test users can sign in); an OAuth client of type **Android** with package name `org.lineageos.pcfiles` and the
-  SHA-1 of the platform release certificate (`keytool -printcert -file platform.x509.pem`); then puts that client's ID
-  in the overlay. microG ships the same Google authenticator (`AuthManager`), so the same flow applies; it is untested
-  there. Google Docs, Sheets and Slides are not listed (no bytes to read).
+- **Google Drive, OneDrive and Dropbox use the person's own app.** Files ships no client IDs, so the three are always
+  in the form. Choosing one opens **How to connect** (numbered steps, a button to the provider's console and a button
+  to copy the redirect address); the form then asks for the client ID (Drive also the client secret, which Google
+  documents as not secret for a Desktop client) and signs in in the browser with PKCE. The same steps exist for
+  Nextcloud, WebDAV, SMB, NFS, SFTP and FTP (`ui/HowTo.kt`, strings `howto_*`).
+  - Drive: Google Cloud project, Google Drive API on, OAuth consent screen External with the person as test user and
+    publishing status In production (otherwise Google ends the sign in every 7 days; the "unverified app" warning is
+    expected), then an OAuth client ID of type Desktop app. Scope: full `drive`.
+  - OneDrive: Entra app registration for any organizational directory and personal accounts, platform "Mobile and
+    desktop applications" with redirect `http://localhost`, public client flows allowed, delegated permissions
+    `Files.ReadWrite`, `offline_access`, `User.Read`; the Application (client) ID goes in Files.
+  - Dropbox: Scoped access app with Full Dropbox, redirect `http://localhost:53682/`, permissions
+    `files.metadata.read/write`, `files.content.read/write`, `account_info.read`; the App key goes in Files.
 - **Pinned folders**: Add to bookmarks (Ctrl+D) works for any folder, local or inside a share. Clicking one inside a
   share that is not connected connects it first.
 - **Offline folders**: "Keep offline" on a folder (or on a connected account) copies it to `Cloud/<connection>/<folder>`
@@ -201,16 +206,7 @@ work as for any share. Their icon is a cloud.
 - **File pickers**: `CloudDocumentsProvider` (`org.lineageos.pcfiles.cloud`, readable only by the system's picker)
   lists each cloud account as a root of DocumentsUI and other apps' pickers: browse, open (downloaded to the cache),
   save (uploaded when the app closes the file), create, rename and delete.
-- **Permissions**: `GET_ACCOUNTS_PRIVILEGED` (privapp entry) lists the Google accounts; WorkManager adds its own.
-  `Android.bp` gains `androidx.work_work-runtime`.
-- **OneDrive and Dropbox** show in the form only when the overlay sets `config_onedrive_client_id` or
-  `config_dropbox_app_key`. OneDrive: Entra app registration, platform "Mobile and desktop applications", redirect
-  `http://localhost`, delegated permissions `Files.ReadWrite`, `offline_access`, `User.Read`, accounts "any
-  organizational directory and personal Microsoft accounts", public client flows allowed. Dropbox: app with "Scoped
-  access" and "Full Dropbox", redirect `http://localhost:53682/`, permissions `files.metadata.read/write`,
-  `files.content.read/write`, `account_info.read`; production status needs Dropbox's approval above 50 users.
-- **Google scope**: `config_google_drive_scope` is full Drive by default; `https://www.googleapis.com/auth/drive.file`
-  needs no restricted-scope verification but shows only the files Files itself creates.
+- **Permissions**: WorkManager adds its own. `Android.bp` gains `androidx.work_work-runtime`.
 - **Later**: Nextcloud single sign on through the Nextcloud app (its AIDL service, GPL-3.0-or-later library), Box,
   pCloud, Google Docs export, an offline file-level state badge.
 

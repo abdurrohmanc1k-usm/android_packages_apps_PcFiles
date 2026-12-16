@@ -1,6 +1,5 @@
 package org.lineageos.pcfiles.shares
 
-import android.content.Context
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.InetAddress
@@ -18,6 +17,8 @@ import org.lineageos.pcfiles.core.ShareException
 import org.lineageos.pcfiles.core.ShareFailure
 import org.lineageos.pcfiles.core.ShareProtocol
 
+private const val LOOPBACK_PORT = 53682
+
 /**
  * The services that sign in with OAuth 2 and PKCE in the browser. There is no secret: the client id comes from the
  * product overlay (empty hides the service), the browser comes back to http://localhost:[REDIRECT_PORT]/ and the
@@ -27,46 +28,55 @@ enum class OAuthProvider(
     val protocol: ShareProtocol,
     val authorizeUrl: String,
     val tokenUrl: String,
-    private val clientIdRes: Int,
     private val authorizeExtras: Map<String, String>,
     val scope: String?,
+    val redirect: String = "http://localhost:$LOOPBACK_PORT/",
+    val needsSecret: Boolean = false,
 ) {
     ONEDRIVE(
         ShareProtocol.ONEDRIVE,
         "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
         "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-        R.string.config_onedrive_client_id,
         mapOf("response_mode" to "query"),
         "Files.ReadWrite offline_access User.Read",
+    ),
+    GOOGLE(
+        ShareProtocol.GOOGLEDRIVE,
+        "https://accounts.google.com/o/oauth2/v2/auth",
+        "https://oauth2.googleapis.com/token",
+        mapOf("access_type" to "offline", "prompt" to "consent"),
+        "https://www.googleapis.com/auth/drive",
+        redirect = "http://127.0.0.1:$LOOPBACK_PORT/",
+        needsSecret = true,
     ),
     DROPBOX(
         ShareProtocol.DROPBOX,
         "https://www.dropbox.com/oauth2/authorize",
         "https://api.dropboxapi.com/oauth2/token",
-        R.string.config_dropbox_app_key,
         mapOf("token_access_type" to "offline"),
         null,
     ),
     ;
 
-    fun clientId(context: Context): String = context.getString(clientIdRes).trim()
-
-    fun authorizationUrl(context: Context, challenge: String, state: String): String {
+    fun authorizationUrl(clientId: String, challenge: String, state: String): String {
         val query = linkedMapOf(
-            "client_id" to clientId(context), "response_type" to "code", "redirect_uri" to REDIRECT,
+            "client_id" to clientId, "response_type" to "code", "redirect_uri" to redirect,
             "code_challenge" to challenge, "code_challenge_method" to "S256", "state" to state,
         ).apply { scope?.let { put("scope", it) }; putAll(authorizeExtras) }
         return authorizeUrl + "?" + form(query)
     }
 
     companion object {
-        const val REDIRECT_PORT = 53682
-        const val REDIRECT = "http://localhost:$REDIRECT_PORT/"
+        const val REDIRECT_PORT = LOOPBACK_PORT
 
         fun of(protocol: ShareProtocol): OAuthProvider? = entries.firstOrNull { it.protocol == protocol }
 
-        /** The service shows in the form only when the owner registered its client. */
-        fun isAvailable(context: Context, protocol: ShareProtocol): Boolean = of(protocol)?.clientId(context)?.isNotEmpty() == true
+        /** The refresh token and the client secret share the vault entry of the connection. */
+        fun pack(refreshToken: String, secret: String) = refreshToken + "\n" + secret
+
+        fun refreshOf(packed: String) = packed.substringBefore('\n')
+
+        fun secretOf(packed: String) = packed.substringAfter('\n', "")
 
         fun form(values: Map<String, String>): String =
             values.entries.joinToString("&") { (name, value) -> "${enc(name)}=${enc(value)}" }
@@ -79,7 +89,7 @@ enum class OAuthProvider(
 data class OAuthResult(val account: String, val refreshToken: String)
 
 /** The sign in: opens the browser, waits for it to come back to localhost, and trades the code for tokens. */
-class OAuthLogin(private val context: Context, private val provider: OAuthProvider) {
+class OAuthLogin(private val provider: OAuthProvider, private val clientId: String, private val secret: String) {
     /** Blocks; call it off the main thread. [openBrowser] gets the page to show. */
     fun run(openBrowser: (String) -> Unit): OAuthResult {
         val verifier = randomText(VERIFIER_BYTES)
@@ -87,15 +97,15 @@ class OAuthLogin(private val context: Context, private val provider: OAuthProvid
         val challenge = Base64.getUrlEncoder().withoutPadding().encodeToString(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray()))
         val code = ServerSocket(OAuthProvider.REDIRECT_PORT, 1, InetAddress.getByName("127.0.0.1")).use { server ->
             server.soTimeout = WAIT_MS
-            openBrowser(provider.authorizationUrl(context, challenge, state))
+            openBrowser(provider.authorizationUrl(clientId, challenge, state))
             waitForCode(server, state)
         }
         val answer = TokenEndpoint.post(
             provider.tokenUrl,
             mapOf(
-                "grant_type" to "authorization_code", "code" to code, "redirect_uri" to OAuthProvider.REDIRECT,
-                "client_id" to provider.clientId(context), "code_verifier" to verifier,
-            ),
+                "grant_type" to "authorization_code", "code" to code, "redirect_uri" to provider.redirect,
+                "client_id" to clientId, "code_verifier" to verifier,
+            ) + secretField(secret),
         )
         val refresh = answer.optString("refresh_token").takeIf { it.isNotEmpty() } ?: throw ShareException(ShareFailure.DENIED)
         val access = answer.getString("access_token")
@@ -125,6 +135,8 @@ class OAuthLogin(private val context: Context, private val provider: OAuthProvid
         OAuthProvider.ONEDRIVE -> TokenEndpoint.get("https://graph.microsoft.com/v1.0/me", access).let {
             it.optString("mail").ifEmpty { it.optString("userPrincipalName") }
         }
+        OAuthProvider.GOOGLE -> TokenEndpoint.get("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)", access)
+            .optJSONObject("user")?.optString("emailAddress").orEmpty()
         OAuthProvider.DROPBOX -> TokenEndpoint.postJson("https://api.dropboxapi.com/2/users/get_current_account", access).optString("email")
     }.ifEmpty { provider.protocol.name.lowercase() }
 
@@ -142,21 +154,22 @@ class OAuthLogin(private val context: Context, private val provider: OAuthProvid
 
 /** Access tokens from the refresh token; a service that sends a new refresh token has it saved through [onRotated]. */
 class OAuthTokens(
-    private val context: Context,
     private val provider: OAuthProvider,
+    private val clientId: String,
+    private val secret: String,
     private var refreshToken: String,
     private val onRotated: (String) -> Unit,
-) {
+) : TokenSource {
     private var cached: String? = null
     private var obtainedAt = 0L
 
     /** Blocks. */
     @Synchronized
-    fun token(): String {
+    override fun token(): String {
         cached?.takeIf { System.currentTimeMillis() - obtainedAt < LIFETIME_MS }?.let { return it }
         val answer = TokenEndpoint.post(
             provider.tokenUrl,
-            mapOf("grant_type" to "refresh_token", "refresh_token" to refreshToken, "client_id" to provider.clientId(context)),
+            mapOf("grant_type" to "refresh_token", "refresh_token" to refreshToken, "client_id" to clientId) + secretField(secret),
         )
         answer.optString("refresh_token").takeIf { it.isNotEmpty() && it != refreshToken }?.let {
             refreshToken = it
@@ -169,7 +182,7 @@ class OAuthTokens(
     }
 
     @Synchronized
-    fun invalidate() {
+    override fun invalidate() {
         cached = null
     }
 
@@ -177,6 +190,9 @@ class OAuthTokens(
         const val LIFETIME_MS = 45 * 60 * 1000L
     }
 }
+
+/** Google's desktop clients send their secret, which is not a secret; the others send none. */
+private fun secretField(secret: String): Map<String, String> = if (secret.isBlank()) emptyMap() else mapOf("client_secret" to secret)
 
 /** The few plain HTTPS calls of the sign in; the stores talk through [HttpLink]. */
 internal object TokenEndpoint {
