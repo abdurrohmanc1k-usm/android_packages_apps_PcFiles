@@ -127,7 +127,7 @@ media scanner out of the shares.
 
 | Kind | Server side | How it is mounted |
 |---|---|---|
-| Windows (SMB) | Windows, Samba, NAS: SMB 2 and 3, user and password, guest, optional domain, port | kernel `cifs`, mounted by `pc-sharesd`; the share is `share` or `share/folder` |
+| Windows (SMB) | Windows, Samba, NAS: SMB 2 and 3, user and password, guest, optional domain, port | kernel `cifs`, mounted by `pc-sharesd`; the share is `share` or `share/folder` (`\\server\share` and `smb://server/share` also work); `DOMAIN\user` in the user field gives the domain |
 | NFS | NFS 4.2, falling back to 3 | kernel `nfs`, mounted by `pc-sharesd`; a button lists the server's exports (RPC to its mount daemon, like showmount) |
 | SFTP | any SSH server | [JSch](https://github.com/mwiede/jsch) in this app, mounted as FUSE |
 | FTP, FTP with TLS | explicit TLS, or implicit on port 990 | [Apache Commons Net](https://commons.apache.org/proper/commons-net/) in this app, mounted as FUSE |

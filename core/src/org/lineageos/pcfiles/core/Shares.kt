@@ -126,6 +126,20 @@ sealed interface ShareResult {
     data class Failed(val failure: ShareFailure) : ShareResult
 }
 
+/**
+ * The login Windows people type: "DOMAIN\user" (or "DOMAIN/user") carries the domain, which the kernel wants apart
+ * (mount.cifs splits it, a mount from pc-sharesd does not). "user@domain.local" goes as it is: the server reads it.
+ */
+object SmbLogins {
+    private val DOMAIN_SEPARATOR = Regex("[\\\\/]")
+
+    /** The user and the domain: a domain written in the user field wins over the domain field. */
+    fun split(user: String, domain: String): Pair<String, String> {
+        val parts = user.split(DOMAIN_SEPARATOR, limit = 2)
+        return parts.takeIf { it.size == 2 }?.let { (typedDomain, name) -> name to typedDomain } ?: (user to domain)
+    }
+}
+
 /** The line protocol of pc-sharesd (README, "Protocol"). Values are percent-coded UTF-8. */
 object ShareDaemon {
     private val CODES: Map<String, ShareFailure> = mapOf(
@@ -137,9 +151,12 @@ object ShareDaemon {
         "mounted" to ShareFailure.BUSY,
     )
 
-    /** SMB: "share/folder" without slashes around it; NFS: the export, with its leading slash. */
+    /** "\\server\share", "//server/share" or "smb://server/share" as copied from Windows or a browser: the server part. */
+    private val SMB_SERVER_PREFIX = Regex("^(?:smb:)?//[^/]*", RegexOption.IGNORE_CASE)
+
+    /** SMB: "share/folder" without slashes around it (Windows' backslashes too); NFS: the export, with its leading slash. */
     private val SHARE_PATHS: Map<ShareProtocol, (String) -> String> = mapOf(
-        ShareProtocol.SMB to { path -> path.trim().trim('/') },
+        ShareProtocol.SMB to { path -> SMB_SERVER_PREFIX.replace(path.trim().replace('\\', '/'), "").trim('/') },
         ShareProtocol.NFS to { path -> "/" + path.trim().trimStart('/') },
     )
 
@@ -160,8 +177,9 @@ object ShareDaemon {
             fields["share"] = SHARE_PATHS.getValue(connection.protocol)(connection.path)
             if (connection.port > 0) fields["port"] = connection.port.toString()
             fields["guest"] = if (connection.isGuest) "1" else "0"
-            fields["user"] = connection.user
-            fields["domain"] = connection.domain
+            val (user, domain) = SmbLogins.split(connection.user, connection.domain)
+            fields["user"] = user
+            fields["domain"] = domain
             fields["pass"] = password
         }
         return line("MOUNT", fields)
