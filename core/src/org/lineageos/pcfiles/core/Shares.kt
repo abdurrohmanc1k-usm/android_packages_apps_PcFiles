@@ -24,6 +24,10 @@ enum class ShareProtocol(
 
     /** Google Drive: its REST API, signed in with the account of the system (see CloudAccounts). */
     GDRIVE(443, isKernelMount = false, isCloud = true),
+
+    /** OneDrive (Microsoft Graph) and Dropbox: REST stores, signed in from the browser with OAuth and PKCE. */
+    ONEDRIVE(443, isKernelMount = false, isCloud = true),
+    DROPBOX(443, isKernelMount = false, isCloud = true),
     ;
 
     /** NFS has no logins (the server trusts the machine); the others may be asked as a guest. */
@@ -35,7 +39,21 @@ enum class ShareProtocol(
     /** Google Drive has no password: the system's account gives the access token. */
     val isGoogle: Boolean get() = this == GDRIVE
 
+    /** OneDrive and Dropbox keep the refresh token the browser sign in returned where a password would be. */
+    val isOAuth: Boolean get() = this == ONEDRIVE || this == DROPBOX
+
+    /** The account of the system (Google) or of the browser sign in (OAuth): no user or password typed here. */
+    val isAccountLogin: Boolean get() = isGoogle || isOAuth
+
     val hasPassword: Boolean get() = hasLogin && !isGoogle
+
+    /** The one server of a cloud service, so the form asks no address. */
+    val fixedHost: String? get() = when (this) {
+        GDRIVE -> "www.googleapis.com"
+        ONEDRIVE -> "graph.microsoft.com"
+        DROPBOX -> "api.dropboxapi.com"
+        else -> null
+    }
 }
 
 /**
@@ -119,7 +137,7 @@ object ShareStorage {
 }
 
 /** What the person typed in the connection form, checked before it is saved. */
-enum class ShareProblem { NO_NAME, NAME_TAKEN, NO_HOST, BAD_PORT, NO_PATH, NO_USER, NO_ACCOUNT }
+enum class ShareProblem { NO_NAME, NAME_TAKEN, NO_HOST, BAD_PORT, NO_PATH, NO_USER, NO_ACCOUNT, NOT_SIGNED_IN }
 
 object ShareRules {
     private val HOST = Regex("[A-Za-z0-9._:\\-\\[\\]]+")
@@ -132,9 +150,10 @@ object ShareRules {
             !HOST.matches(connection.host.trim()) to ShareProblem.NO_HOST,
             (connection.port !in 0..MAX_PORT) to ShareProblem.BAD_PORT,
             (connection.protocol.isKernelMount && connection.path.isBlank()) to ShareProblem.NO_PATH,
-            (connection.protocol.hasLogin && !connection.protocol.isGoogle && !connection.isGuest && connection.user.isBlank() &&
+            (connection.protocol.hasLogin && !connection.protocol.isAccountLogin && !connection.isGuest && connection.user.isBlank() &&
                 connection.protocol != ShareProtocol.SMB) to ShareProblem.NO_USER,
             (connection.protocol.isGoogle && connection.user.isBlank()) to ShareProblem.NO_ACCOUNT,
+            (connection.protocol.isOAuth && connection.user.isBlank()) to ShareProblem.NOT_SIGNED_IN,
         )
         return rules.firstOrNull { it.first }?.second
     }

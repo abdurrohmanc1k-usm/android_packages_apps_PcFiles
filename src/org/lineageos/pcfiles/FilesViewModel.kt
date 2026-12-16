@@ -58,6 +58,7 @@ import org.lineageos.pcfiles.core.NfsExports
 import org.lineageos.pcfiles.core.ShareConnection
 import org.lineageos.pcfiles.core.ShareFailure
 import org.lineageos.pcfiles.core.ShareMounts
+import org.lineageos.pcfiles.core.ShareProtocol
 import org.lineageos.pcfiles.core.ShareProblem
 import org.lineageos.pcfiles.core.ShareResult
 import org.lineageos.pcfiles.core.ShareRules
@@ -79,6 +80,7 @@ import org.lineageos.pcfiles.core.ZipArchives
 import org.lineageos.pcfiles.core.folderPath
 import org.lineageos.pcfiles.cloud.CloudLogin
 import org.lineageos.pcfiles.shares.DriveTokens
+import org.lineageos.pcfiles.shares.OAuthProvider
 import org.lineageos.pcfiles.shares.ServerFinder
 
 /** After an eject: a removable volume can be unplugged, a partition Disks mounted is just unmounted. */
@@ -963,7 +965,16 @@ class FilesViewModel(app: Application) : AndroidViewModel(app) {
     /** The Google account chosen in the form; the form takes it and clears it. */
     var chosenGoogleAccount by mutableStateOf<String?>(null)
 
-    val isDriveAvailable: Boolean get() = DriveTokens.isAvailable(getApplication())
+    /** A service shows in the connection form when its sign in is set up on this system. */
+    fun isAvailable(protocol: ShareProtocol): Boolean = when {
+        protocol.isGoogle -> DriveTokens.isAvailable(getApplication())
+        protocol.isOAuth -> OAuthProvider.isAvailable(getApplication(), protocol)
+        else -> true
+    }
+
+    fun signInWithBrowser(protocol: ShareProtocol) {
+        OAuthProvider.of(protocol)?.let { cloudLogin.start(getApplication(), it) }
+    }
 
     fun chooseGoogleAccount() {
         activityActions.trySend { activity -> DriveTokens.signIn(activity) { account -> viewModelScope.launch { chosenGoogleAccount = account } } }

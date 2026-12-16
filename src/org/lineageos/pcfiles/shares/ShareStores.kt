@@ -15,7 +15,13 @@ object ShareStores {
         ShareProtocol.NEXTCLOUD to { connection, password, _ -> NextcloudStore.open(connection, password) },
         ShareProtocol.NEXTCLOUDS to { connection, password, _ -> NextcloudStore.open(connection, password) },
         ShareProtocol.GDRIVE to { connection, _, repository -> DriveStore.open(DriveTokens(repository.context, connection.user)) },
+        ShareProtocol.ONEDRIVE to { connection, password, repository -> OneDriveStore.open(oauthTokens(OAuthProvider.ONEDRIVE, connection, password, repository)) },
+        ShareProtocol.DROPBOX to { connection, password, repository -> DropboxStore.open(oauthTokens(OAuthProvider.DROPBOX, connection, password, repository)) },
     )
+
+    /** The refresh token is the saved password; a service that rotates it gets the new one saved. */
+    private fun oauthTokens(provider: OAuthProvider, connection: ShareConnection, refreshToken: String, repository: ShareRepository) =
+        OAuthTokens(repository.context, provider, refreshToken) { repository.save(connection, it) }
 
     fun open(connection: ShareConnection, password: String, repository: ShareRepository): ShareStore =
         FACTORIES.getValue(connection.protocol)(connection, password, repository)

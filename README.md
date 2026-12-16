@@ -171,6 +171,8 @@ work as for any share. Their icon is a cloud.
 |---|---|---|
 | Nextcloud or ownCloud (also "secure") | **Login flow v2**: "Sign in with the browser" opens the server's page, the person signs in there and the app collects an app password by polling; no password is typed into Files | `NextcloudStore`: WebDAV at `remote.php/dav/files/<user>` through `WebDavStore` |
 | Google Drive | the system's Google account (`AccountManager`, Google Play services or microG) | `DriveStore`: Drive v3 REST, ranges for reads, resumable uploads, Delete goes to Drive's trash |
+| OneDrive | OAuth 2 with PKCE in the browser (redirect `http://localhost:53682/`); the refresh token is saved like a password | `OneDriveStore`: Microsoft Graph, by path, upload sessions, recycle bin |
+| Dropbox | same, with `token_access_type=offline` | `DropboxStore`: API v2, upload sessions, deleted files |
 | Any WebDAV server | the existing WebDAV kinds | `WebDavStore` |
 
 - **Credentials** go to `ShareVault` (AES-256 GCM key in the Android Keystore), like every share password. Drive has
@@ -201,8 +203,16 @@ work as for any share. Their icon is a cloud.
   save (uploaded when the app closes the file), create, rename and delete.
 - **Permissions**: `GET_ACCOUNTS_PRIVILEGED` (privapp entry) lists the Google accounts; WorkManager adds its own.
   `Android.bp` gains `androidx.work_work-runtime`.
-- **Later**: Dropbox and OneDrive (own REST stores behind the same `ShareStore`, OAuth in the browser), Google Docs
-  export, an offline file-level state badge.
+- **OneDrive and Dropbox** show in the form only when the overlay sets `config_onedrive_client_id` or
+  `config_dropbox_app_key`. OneDrive: Entra app registration, platform "Mobile and desktop applications", redirect
+  `http://localhost`, delegated permissions `Files.ReadWrite`, `offline_access`, `User.Read`, accounts "any
+  organizational directory and personal Microsoft accounts", public client flows allowed. Dropbox: app with "Scoped
+  access" and "Full Dropbox", redirect `http://localhost:53682/`, permissions `files.metadata.read/write`,
+  `files.content.read/write`, `account_info.read`; production status needs Dropbox's approval above 50 users.
+- **Google scope**: `config_google_drive_scope` is full Drive by default; `https://www.googleapis.com/auth/drive.file`
+  needs no restricted-scope verification but shows only the files Files itself creates.
+- **Later**: Nextcloud single sign on through the Nextcloud app (its AIDL service, GPL-3.0-or-later library), Box,
+  pCloud, Google Docs export, an offline file-level state badge.
 
 ## Storage access
 

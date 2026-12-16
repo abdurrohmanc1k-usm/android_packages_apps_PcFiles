@@ -350,4 +350,10 @@
         <item quantity="other">%1$d conflitos mantidos como duas cópias</item>
     </plurals>
     <string name="message_offline_started">“%1$s” fica guardada neste computador. Ela sincroniza em redes sem limite de dados.</string>
+    <string name="config_onedrive_client_id" translatable="false"></string>
+    <string name="config_dropbox_app_key" translatable="false"></string>
+    <string name="config_google_drive_scope" translatable="false">https://www.googleapis.com/auth/drive</string>
+    <string name="share_protocol_onedrive">OneDrive</string>
+    <string name="share_protocol_dropbox">Dropbox</string>
+    <string name="share_problem_not_signed_in">Entre pelo navegador primeiro.</string>
 </resources>

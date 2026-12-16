@@ -26,7 +26,7 @@ class DriveTokens(private val context: Context, private val account: String) {
     fun token(): String {
         cached?.takeIf { System.currentTimeMillis() - obtainedAt < LIFETIME_MS }?.let { return it }
         val bundle = try {
-            manager.getAuthToken(Account(account, GOOGLE), SCOPE, null, false, null, null).result
+            manager.getAuthToken(Account(account, GOOGLE), scopeOf(context), null, false, null, null).result
         } catch (error: Exception) {
             throw ShareException(ShareFailure.DENIED, cause = error)
         }
@@ -47,7 +47,9 @@ class DriveTokens(private val context: Context, private val account: String) {
 
     companion object {
         const val GOOGLE = "com.google"
-        const val SCOPE = "oauth2:https://www.googleapis.com/auth/drive"
+        /** Full Drive by default; a product overlay may set drive.file (only the files Files creates or opens). */
+        fun scopeOf(context: Context) = "oauth2:" + context.getString(R.string.config_google_drive_scope)
+
         private const val LIFETIME_MS = 45 * 60 * 1000L
 
         /** Drive shows in the form only with a registered client (see [isAvailable]) and a Google authenticator on the system. */
@@ -63,7 +65,7 @@ class DriveTokens(private val context: Context, private val account: String) {
             val done = AccountManagerCallback<android.os.Bundle> { future ->
                 onResult(runCatching { future.result.getString(AccountManager.KEY_ACCOUNT_NAME) }.getOrNull())
             }
-            AccountManager.get(activity).getAuthTokenByFeatures(GOOGLE, SCOPE, null, activity, null, null, done, null)
+            AccountManager.get(activity).getAuthTokenByFeatures(GOOGLE, scopeOf(activity), null, activity, null, null, done, null)
         }
     }
 }

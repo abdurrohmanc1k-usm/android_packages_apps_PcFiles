@@ -118,7 +118,7 @@ class HttpLink(
     }
 
     private fun encodePath(path: String): String = path.split('/').joinToString("/") { part ->
-        java.net.URLEncoder.encode(part, "UTF-8").replace("+", "%20")
+        java.net.URLEncoder.encode(part, "UTF-8").replace("+", "%20").replace("%3A", ":")
     }
 
     /** The body of a chunked answer. */
