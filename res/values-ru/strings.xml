@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Файлы</string>
+
+    <!-- Sidebar and path bar -->
+    <string name="place_recent">Недавние</string>
+    <string name="place_home">Домашняя папка</string>
+    <string name="place_desktop">Рабочий стол</string>
+    <string name="place_documents">Документы</string>
+    <string name="place_downloads">Загрузки</string>
+    <string name="place_pictures">Изображения</string>
+    <string name="place_music">Музыка</string>
+    <string name="place_videos">Видео</string>
+    <string name="place_trash">Корзина</string>
+    <string name="place_device">Устройство</string>
+
+    <!-- Type column -->
+    <string name="kind_folder">Папка</string>
+    <string name="kind_image">Изображение</string>
+    <string name="kind_video">Видео</string>
+    <string name="kind_audio">Аудио</string>
+    <string name="kind_pdf">Документ PDF</string>
+    <string name="kind_document">Документ</string>
+    <string name="kind_spreadsheet">Таблица</string>
+    <string name="kind_presentation">Презентация</string>
+    <string name="kind_text">Текст</string>
+    <string name="kind_code">Исходный код</string>
+    <string name="kind_archive">Архив</string>
+    <string name="kind_apk">Приложение Android</string>
+    <string name="kind_other">Файл</string>
+
+    <!-- List columns -->
+    <string name="column_name">Имя</string>
+    <string name="column_size">Размер</string>
+    <string name="column_type">Тип</string>
+    <string name="column_modified">Изменён</string>
+    <string name="column_location">Расположение</string>
+    <string name="column_original_location">Исходное расположение</string>
+    <string name="column_trashed_on">Дата удаления</string>
+    <string name="date_yesterday_at">Вчера, %1$s</string>
+
+    <!-- Actions -->
+    <string name="action_back">Назад</string>
+    <string name="action_forward">Вперёд</string>
+    <string name="action_up">Родительская папка</string>
+    <string name="action_search">Поиск</string>
+    <string name="action_list_view">Список</string>
+    <string name="action_grid_view">Сетка</string>
+    <string name="action_view_options">Параметры вида</string>
+    <string name="action_more">Главное меню</string>
+    <string name="action_sidebar">Боковая панель</string>
+    <string name="action_close_search">Закрыть поиск</string>
+    <string name="action_new_tab">Новая вкладка</string>
+    <string name="action_close_tab">Закрыть вкладку</string>
+    <string name="action_close_other_tabs">Закрыть другие вкладки</string>
+    <string name="action_move_tab_to_window">Переместить вкладку в новое окно</string>
+    <string name="action_reopen_tab">Открыть закрытую вкладку</string>
+    <string name="action_new_window">Новое окно</string>
+    <string name="action_new_folder">Новая папка…</string>
+    <string name="action_open">Открыть</string>
+    <string name="action_open_with_app">Открыть в %1$s</string>
+    <string name="action_open_with">Открыть в другом приложении…</string>
+    <string name="action_open_in_new_tab">Открыть в новой вкладке</string>
+    <string name="action_open_in_new_window">Открыть в новом окне</string>
+    <string name="action_cut">Вырезать</string>
+    <string name="action_copy">Копировать</string>
+    <string name="action_copy_path">Копировать как путь</string>
+    <string name="action_paste">Вставить</string>
+    <string name="action_paste_into">Вставить в папку</string>
+    <string name="action_rename">Переименовать…</string>
+    <string name="action_rename_short">Переименовать</string>
+    <string name="action_compress">Сжать…</string>
+    <string name="action_extract">Извлечь сюда</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_add_bookmark">Добавить в закладки</string>
+    <string name="action_remove_bookmark">Удалить из закладок</string>
+    <string name="action_rename_bookmark">Переименовать закладку…</string>
+    <string name="action_trash">Переместить в Корзину</string>
+    <string name="action_delete_forever">Удалить навсегда…</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_restore">Восстановить</string>
+    <string name="action_empty_trash">Очистить Корзину…</string>
+    <string name="action_empty_trash_short">Очистить Корзину</string>
+    <string name="action_properties">Свойства</string>
+    <string name="action_select_all">Выбрать всё</string>
+    <string name="action_show_hidden">Показывать скрытые файлы</string>
+    <string name="action_reload">Обновить</string>
+    <string name="action_sort_reversed">Обратный порядок</string>
+    <string name="action_zoom_in">Увеличить</string>
+    <string name="action_zoom_out">Уменьшить</string>
+    <string name="action_zoom_reset">Обычный размер</string>
+    <string name="action_undo">Отменить</string>
+    <string name="action_shortcuts">Горячие клавиши</string>
+    <string name="action_eject">Извлечь</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_create">Создать</string>
+    <string name="action_skip">Пропустить</string>
+    <string name="action_keep_both">Оставить оба</string>
+    <string name="action_replace">Заменить</string>
+    <string name="action_merge">Объединить</string>
+    <string name="action_go_home">Перейти в домашнюю папку</string>
+    <string name="action_allow_access">Разрешить доступ</string>
+
+    <!-- Header fields -->
+    <string name="hint_location">Введите путь к папке</string>
+    <string name="hint_search">Поиск</string>
+    <string name="search_subfolders">Подпапки</string>
+
+    <!-- Empty and broken listings -->
+    <string name="empty_folder">Эта папка пуста.</string>
+    <string name="empty_no_results">Ничего не найдено.</string>
+    <string name="empty_trash">Корзина пуста.</string>
+    <string name="empty_recent">Нет недавних файлов.</string>
+    <string name="empty_not_found">Этой папки больше не существует.</string>
+    <string name="empty_no_access">Разрешите доступ к файлам, чтобы увидеть эту папку.</string>
+    <string name="empty_cannot_open">Не удаётся открыть эту папку.</string>
+    <string name="trash_hint">Выберите объекты, чтобы восстановить или удалить их.</string>
+
+    <!-- Status -->
+    <string name="status_searching">Поиск…</string>
+    <string name="status_selected_one">Выбрано: «%1$s» (%2$s)</string>
+    <plurals name="status_selected">
+        <item quantity="one">Выбрано: %1$d объект (%2$s)</item>
+        <item quantity="few">Выбрано: %1$d объекта (%2$s)</item>
+        <item quantity="many">Выбрано: %1$d объектов (%2$s)</item>
+        <item quantity="other">Выбрано: %1$d объекта (%2$s)</item>
+    </plurals>
+    <plurals name="size_bytes">
+        <item quantity="one">%1$d байт</item>
+        <item quantity="few">%1$d байта</item>
+        <item quantity="many">%1$d байт</item>
+        <item quantity="other">%1$d байта</item>
+    </plurals>
+    <plurals name="size_items">
+        <item quantity="one">%1$d объект</item>
+        <item quantity="few">%1$d объекта</item>
+        <item quantity="many">%1$d объектов</item>
+        <item quantity="other">%1$d объекта</item>
+    </plurals>
+
+    <!-- Names -->
+    <string name="dialog_new_folder">Новая папка</string>
+    <string name="new_folder_name">Новая папка</string>
+    <string name="dialog_rename_file">Переименовать файл</string>
+    <string name="dialog_rename_folder">Переименовать папку</string>
+    <string name="dialog_compress">Сжать</string>
+    <string name="archive_name">Архив</string>
+    <string name="dialog_rename_bookmark">Переименовать закладку</string>
+    <!-- Added to the name of a copy made in the same folder: "photo (copy).jpg" -->
+    <string name="copy_word">копия</string>
+    <string name="name_has_slash">Имя не может содержать «/».</string>
+    <string name="name_dot">«.» и «..» не являются допустимыми именами.</string>
+    <string name="name_too_long">Слишком длинное имя.</string>
+    <string name="name_exists">Это имя уже занято.</string>
+    <string name="name_hidden">Имена, начинающиеся с точки, считаются скрытыми.</string>
+
+    <!-- Delete -->
+    <string name="dialog_delete_one">Удалить «%1$s» навсегда?</string>
+    <plurals name="dialog_delete_many">
+        <item quantity="one">Удалить навсегда %1$d объект?</item>
+        <item quantity="few">Удалить навсегда %1$d объекта?</item>
+        <item quantity="many">Удалить навсегда %1$d объектов?</item>
+        <item quantity="other">Удалить навсегда %1$d объекта?</item>
+    </plurals>
+    <string name="dialog_delete_text">Это действие нельзя отменить.</string>
+    <string name="dialog_empty_trash">Очистить Корзину?</string>
+    <plurals name="dialog_trash_failed">
+        <item quantity="one">%1$d объект нельзя переместить в Корзину</item>
+        <item quantity="few">%1$d объекта нельзя переместить в Корзину</item>
+        <item quantity="many">%1$d объектов нельзя переместить в Корзину</item>
+        <item quantity="other">%1$d объекта нельзя переместить в Корзину</item>
+    </plurals>
+    <string name="dialog_trash_failed_text">Удалить навсегда?</string>
+
+    <!-- Properties -->
+    <string name="property_type">Тип</string>
+    <string name="property_size">Размер</string>
+    <string name="property_location">Расположение</string>
+    <string name="property_trashed_on">Дата удаления</string>
+    <string name="property_modified">Изменён</string>
+    <string name="property_accessed">Открыт</string>
+    <string name="property_free_space">Свободно</string>
+    <string name="property_free_of">%1$s из %2$s</string>
+    <string name="property_size_bytes">%1$s (%2$d байт)</string>
+    <string name="property_size_items">%1$s, %2$s</string>
+    <string name="property_counting">Подсчёт…</string>
+
+    <!-- Open with -->
+    <string name="dialog_open_with">Открыть «%1$s» в приложении</string>
+    <string name="dialog_open_with_none">Нет приложений, которые могут открыть этот файл.</string>
+    <string name="open_with_linux_app">%1$s (Linux, %2$s)</string>
+
+    <!-- Conflicts -->
+    <string name="conflict_replace_title">Заменить «%1$s»?</string>
+    <string name="conflict_merge_title">Объединить папку «%1$s»?</string>
+    <string name="conflict_replace_text">Файл с таким именем уже существует в «%1$s».</string>
+    <string name="conflict_merge_text">Папка с таким именем уже существует в «%1$s».</string>
+    <string name="conflict_original">Оригинал</string>
+    <string name="conflict_new">Заменить на</string>
+    <string name="conflict_apply_to_all">Применить ко всем конфликтам</string>
+
+    <!-- Keyboard shortcuts -->
+    <string name="shortcut_next_tab">Следующая вкладка</string>
+    <string name="shortcut_tab_number">Перейти на вкладку</string>
+    <string name="shortcut_location">Ввести адрес</string>
+    <string name="shortcut_views">Список или сетка</string>
+    <string name="shortcut_zoom">Масштаб</string>
+
+    <!-- Messages -->
+    <string name="message_location_not_found">Не найдено: «%1$s».</string>
+    <string name="message_into_itself">Папку нельзя поместить в саму себя.</string>
+    <string name="message_rename_failed">Не удалось переименовать «%1$s».</string>
+    <string name="message_new_folder_failed">Не удалось создать папку.</string>
+    <string name="message_nothing_to_undo">Нечего отменять.</string>
+    <string name="message_undo_failed">Не удалось отменить всё.</string>
+    <string name="message_restore_to_open">Восстановите объект, чтобы открыть его.</string>
+    <string name="volume_unnamed">Том %1$s</string>
+    <string name="message_ejected">«%1$s» можно безопасно отключать.</string>
+    <string name="message_unmounted">«%1$s» размонтирован.</string>
+    <string name="message_eject_failed">Не удалось извлечь «%1$s».</string>
+    <string name="message_mtp_open_failed">Не удалось открыть «%1$s».</string>
+    <plurals name="message_path_copied">
+        <item quantity="one">Скопирован %1$d путь.</item>
+        <item quantity="few">Скопировано %1$d пути.</item>
+        <item quantity="many">Скопировано %1$d путей.</item>
+        <item quantity="other">Скопировано %1$d пути.</item>
+    </plurals>
+    <plurals name="message_job_errors">
+        <item quantity="one">Не удалось обработать объектов: %1$d.</item>
+        <item quantity="few">Не удалось обработать объектов: %1$d.</item>
+        <item quantity="many">Не удалось обработать объектов: %1$d.</item>
+        <item quantity="other">Не удалось обработать объектов: %1$d.</item>
+    </plurals>
+
+    <!-- Operations -->
+    <string name="notification_channel">Файловые операции</string>
+    <plurals name="jobs_running">
+        <item quantity="one">Выполняется %1$d операция</item>
+        <item quantity="few">Выполняется %1$d операции</item>
+        <item quantity="many">Выполняется %1$d операций</item>
+        <item quantity="other">Выполняется %1$d операции</item>
+    </plurals>
+    <string name="job_bytes">%1$s из %2$s</string>
+    <string name="job_items">%1$d из %2$d</string>
+    <plurals name="job_copy">
+        <item quantity="one">Копирование %1$d объекта в «%2$s»</item>
+        <item quantity="few">Копирование %1$d объектов в «%2$s»</item>
+        <item quantity="many">Копирование %1$d объектов в «%2$s»</item>
+        <item quantity="other">Копирование %1$d объектов в «%2$s»</item>
+    </plurals>
+    <plurals name="job_move">
+        <item quantity="one">Перемещение %1$d объекта в «%2$s»</item>
+        <item quantity="few">Перемещение %1$d объектов в «%2$s»</item>
+        <item quantity="many">Перемещение %1$d объектов в «%2$s»</item>
+        <item quantity="other">Перемещение %1$d объектов в «%2$s»</item>
+    </plurals>
+    <plurals name="job_trash">
+        <item quantity="one">Перемещение %1$d объекта в Корзину</item>
+        <item quantity="few">Перемещение %1$d объектов в Корзину</item>
+        <item quantity="many">Перемещение %1$d объектов в Корзину</item>
+        <item quantity="other">Перемещение %1$d объектов в Корзину</item>
+    </plurals>
+    <plurals name="job_delete">
+        <item quantity="one">Удаление %1$d объекта</item>
+        <item quantity="few">Удаление %1$d объектов</item>
+        <item quantity="many">Удаление %1$d объектов</item>
+        <item quantity="other">Удаление %1$d объектов</item>
+    </plurals>
+    <plurals name="job_restore">
+        <item quantity="one">Восстановление %1$d объекта</item>
+        <item quantity="few">Восстановление %1$d объектов</item>
+        <item quantity="many">Восстановление %1$d объектов</item>
+        <item quantity="other">Восстановление %1$d объектов</item>
+    </plurals>
+    <plurals name="job_empty_trash">
+        <item quantity="one">Очистка Корзины</item>
+        <item quantity="few">Очистка Корзины</item>
+        <item quantity="many">Очистка Корзины</item>
+        <item quantity="other">Очистка Корзины</item>
+    </plurals>
+    <plurals name="job_compress">
+        <item quantity="one">Сжатие %1$d объекта в «%2$s»</item>
+        <item quantity="few">Сжатие %1$d объектов в «%2$s»</item>
+        <item quantity="many">Сжатие %1$d объектов в «%2$s»</item>
+        <item quantity="other">Сжатие %1$d объектов в «%2$s»</item>
+    </plurals>
+    <plurals name="job_extract">
+        <item quantity="one">Извлечение «%2$s»</item>
+        <item quantity="few">Извлечение «%2$s»</item>
+        <item quantity="many">Извлечение «%2$s»</item>
+        <item quantity="other">Извлечение «%2$s»</item>
+    </plurals>
+    <plurals name="job_import">
+        <item quantity="one">Копирование %1$d объекта в «%2$s»</item>
+        <item quantity="few">Копирование %1$d объектов в «%2$s»</item>
+        <item quantity="many">Копирование %1$d объектов в «%2$s»</item>
+        <item quantity="other">Копирование %1$d объектов в «%2$s»</item>
+    </plurals>
+
+    <!-- All files access -->
+    <string name="access_title">Разрешите доступ к файлам</string>
+    <string name="access_text">Приложению «Файлы» нужен доступ ко всем файлам, чтобы показывать ваши папки.</string>
+    <string name="sidebar_places">Места</string>
+    <string name="sidebar_devices">Устройства</string>
+    <string name="sidebar_bookmarks">Закладки</string>
+
+    <!-- Network shares -->
+    <string name="sidebar_network">Сеть</string>
+    <string name="action_connect_to_server">Подключиться к серверу</string>
+    <string name="action_connect">Подключиться</string>
+    <string name="action_disconnect">Отключиться</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_remove">Удалить</string>
+    <string name="action_edit_connection">Изменить подключение</string>
+    <string name="action_forget_connection">Удалить подключение</string>
+    <string name="action_find_servers">Найти серверы</string>
+    <string name="action_list_exports">Показать папки</string>
+    <string name="dialog_share_new">Подключение к серверу</string>
+    <string name="dialog_share_edit">Изменение подключения</string>
+    <string name="dialog_share_find">Серверы в сети</string>
+    <string name="dialog_share_find_empty">Поиск серверов…</string>
+    <string name="dialog_forget_share">Удалить «%1$s»?</string>
+    <string name="dialog_forget_share_text">Подключение и сохранённый пароль будут удалены. Файлы на сервере останутся на месте.</string>
+    <string name="share_protocol_smb">Windows (SMB)</string>
+    <string name="share_protocol_nfs">NFS</string>
+    <string name="share_protocol_sftp">SFTP</string>
+    <string name="share_protocol_ftp">FTP</string>
+    <string name="share_protocol_ftps">FTP через TLS</string>
+    <string name="share_protocol_webdav">WebDAV</string>
+    <string name="share_protocol_webdavs">WebDAV (защищённый)</string>
+    <string name="share_name">Имя</string>
+    <string name="share_server">Сервер</string>
+    <string name="share_port">Порт</string>
+    <string name="share_folder_smb">Общая папка, например Documents</string>
+    <string name="share_folder_nfs">Папка на сервере, например /srv/files</string>
+    <string name="share_folder_other">Папка (необязательно)</string>
+    <string name="share_user">Пользователь</string>
+    <string name="share_password">Пароль</string>
+    <string name="share_password_saved">Оставьте поле пустым, чтобы сохранить текущий пароль.</string>
+    <string name="share_domain">Домен (необязательно)</string>
+    <string name="share_guest">Войти как гость</string>
+    <string name="share_auto">Подключаться при входе в систему</string>
+    <string name="share_problem_no_name">Введите имя.</string>
+    <string name="share_problem_no_host">Введите адрес сервера.</string>
+    <string name="share_problem_bad_port">Порт: число от 1 до 65535.</string>
+    <string name="share_problem_no_path">Укажите папку для подключения.</string>
+    <string name="share_problem_no_user">Введите имя пользователя.</string>
+    <string name="message_share_denied">«%1$s» отклонил имя пользователя или пароль. Проверьте их и повторите попытку.</string>
+    <string name="message_share_unreachable">«%1$s» не отвечает. Проверьте адрес и сеть.</string>
+    <string name="message_share_not_found">Папка не найдена на «%1$s». Проверьте её название.</string>
+    <string name="message_share_unsupported">Этот тип подключения недоступен на этом компьютере.</string>
+    <string name="message_share_busy">«%1$s» используется. Закройте то, что его использует, и повторите попытку.</string>
+    <string name="message_share_key_changed">Идентификатор «%1$s» изменился. Чтобы снова доверять ему, измените подключение и сохраните его.</string>
+    <string name="message_share_failed">Не удалось подключиться к «%1$s».</string>
+    <string name="notification_channel_shares">Сетевые папки</string>
+    <plurals name="shares_connected">
+        <item quantity="one">Сетевых папок подключено: %1$d</item>
+        <item quantity="few">Сетевых папок подключено: %1$d</item>
+        <item quantity="many">Сетевых папок подключено: %1$d</item>
+        <item quantity="other">Сетевых папок подключено: %1$d</item>
+    </plurals>
+</resources>
