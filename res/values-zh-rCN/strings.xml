@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">文件</string>
+
+    <!-- Sidebar and path bar -->
+    <string name="place_recent">最近</string>
+    <string name="place_home">主文件夹</string>
+    <string name="place_desktop">桌面</string>
+    <string name="place_documents">文档</string>
+    <string name="place_downloads">下载</string>
+    <string name="place_pictures">图片</string>
+    <string name="place_music">音乐</string>
+    <string name="place_videos">视频</string>
+    <string name="place_trash">回收站</string>
+    <string name="place_device">设备</string>
+
+    <!-- Type column -->
+    <string name="kind_folder">文件夹</string>
+    <string name="kind_image">图片</string>
+    <string name="kind_video">视频</string>
+    <string name="kind_audio">音频</string>
+    <string name="kind_pdf">PDF 文档</string>
+    <string name="kind_document">文档</string>
+    <string name="kind_spreadsheet">电子表格</string>
+    <string name="kind_presentation">演示文稿</string>
+    <string name="kind_text">文本</string>
+    <string name="kind_code">源代码</string>
+    <string name="kind_archive">压缩包</string>
+    <string name="kind_apk">Android 应用</string>
+    <string name="kind_other">文件</string>
+
+    <!-- List columns -->
+    <string name="column_name">名称</string>
+    <string name="column_size">大小</string>
+    <string name="column_type">类型</string>
+    <string name="column_modified">修改日期</string>
+    <string name="column_location">位置</string>
+    <string name="column_original_location">原位置</string>
+    <string name="column_trashed_on">删除时间</string>
+    <string name="date_yesterday_at">昨天 %1$s</string>
+
+    <!-- Actions -->
+    <string name="action_back">后退</string>
+    <string name="action_forward">前进</string>
+    <string name="action_up">上级文件夹</string>
+    <string name="action_search">搜索</string>
+    <string name="action_list_view">列表视图</string>
+    <string name="action_grid_view">网格视图</string>
+    <string name="action_view_options">视图选项</string>
+    <string name="action_more">主菜单</string>
+    <string name="action_sidebar">侧边栏</string>
+    <string name="action_close_search">关闭搜索</string>
+    <string name="action_new_tab">新建标签页</string>
+    <string name="action_close_tab">关闭标签页</string>
+    <string name="action_close_other_tabs">关闭其他标签页</string>
+    <string name="action_move_tab_to_window">将标签页移至新窗口</string>
+    <string name="action_reopen_tab">重新打开关闭的标签页</string>
+    <string name="action_new_window">新建窗口</string>
+    <string name="action_new_folder">新建文件夹…</string>
+    <string name="action_open">打开</string>
+    <string name="action_open_with_app">使用 %1$s 打开</string>
+    <string name="action_open_with">使用其他应用打开…</string>
+    <string name="action_open_in_new_tab">在新标签页中打开</string>
+    <string name="action_open_in_new_window">在新窗口中打开</string>
+    <string name="action_cut">剪切</string>
+    <string name="action_copy">复制</string>
+    <string name="action_copy_path">复制路径</string>
+    <string name="action_paste">粘贴</string>
+    <string name="action_paste_into">粘贴到文件夹</string>
+    <string name="action_rename">重命名…</string>
+    <string name="action_rename_short">重命名</string>
+    <string name="action_compress">压缩…</string>
+    <string name="action_extract">解压到此处</string>
+    <string name="action_share">分享</string>
+    <string name="action_add_bookmark">添加到书签</string>
+    <string name="action_remove_bookmark">从书签中移除</string>
+    <string name="action_rename_bookmark">重命名书签…</string>
+    <string name="action_trash">移到回收站</string>
+    <string name="action_delete_forever">永久删除…</string>
+    <string name="action_delete">删除</string>
+    <string name="action_restore">还原</string>
+    <string name="action_empty_trash">清空回收站…</string>
+    <string name="action_empty_trash_short">清空回收站</string>
+    <string name="action_properties">属性</string>
+    <string name="action_select_all">全选</string>
+    <string name="action_show_hidden">显示隐藏文件</string>
+    <string name="action_reload">刷新</string>
+    <string name="action_sort_reversed">倒序排列</string>
+    <string name="action_zoom_in">放大</string>
+    <string name="action_zoom_out">缩小</string>
+    <string name="action_zoom_reset">默认大小</string>
+    <string name="action_undo">撤销</string>
+    <string name="action_shortcuts">键盘快捷键</string>
+    <string name="action_eject">弹出</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_close">关闭</string>
+    <string name="action_create">创建</string>
+    <string name="action_skip">跳过</string>
+    <string name="action_keep_both">保留两者</string>
+    <string name="action_replace">替换</string>
+    <string name="action_merge">合并</string>
+    <string name="action_go_home">前往主文件夹</string>
+    <string name="action_allow_access">允许访问</string>
+
+    <!-- Header fields -->
+    <string name="hint_location">输入文件夹路径</string>
+    <string name="hint_search">搜索</string>
+    <string name="search_subfolders">子文件夹</string>
+
+    <!-- Empty and broken listings -->
+    <string name="empty_folder">此文件夹为空。</string>
+    <string name="empty_no_results">无结果。</string>
+    <string name="empty_trash">回收站为空。</string>
+    <string name="empty_recent">没有最近的文件。</string>
+    <string name="empty_not_found">此文件夹已不存在。</string>
+    <string name="empty_no_access">允许访问你的文件以查看此文件夹。</string>
+    <string name="empty_cannot_open">无法打开此文件夹。</string>
+    <string name="trash_hint">选择项目以还原或删除。</string>
+
+    <!-- Status -->
+    <string name="status_searching">正在搜索…</string>
+    <string name="status_selected_one">已选择“%1$s”（%2$s）</string>
+    <plurals name="status_selected">
+        <item quantity="other">已选择 %1$d 项（%2$s）</item>
+    </plurals>
+    <plurals name="size_bytes">
+        <item quantity="other">%1$d 字节</item>
+    </plurals>
+    <plurals name="size_items">
+        <item quantity="other">%1$d 项</item>
+    </plurals>
+
+    <!-- Names -->
+    <string name="dialog_new_folder">新建文件夹</string>
+    <string name="new_folder_name">新建文件夹</string>
+    <string name="dialog_rename_file">重命名文件</string>
+    <string name="dialog_rename_folder">重命名文件夹</string>
+    <string name="dialog_compress">压缩</string>
+    <string name="archive_name">压缩包</string>
+    <string name="dialog_rename_bookmark">重命名书签</string>
+    <!-- Added to the name of a copy made in the same folder: "photo (copy).jpg" -->
+    <string name="copy_word">副本</string>
+    <string name="name_has_slash">名称不能包含“/”。</string>
+    <string name="name_dot">“.”和“..”不是有效名称。</string>
+    <string name="name_too_long">名称过长。</string>
+    <string name="name_exists">该名称已被使用。</string>
+    <string name="name_hidden">以句点开头的名称会被隐藏。</string>
+
+    <!-- Delete -->
+    <string name="dialog_delete_one">要永久删除“%1$s”吗？</string>
+    <plurals name="dialog_delete_many">
+        <item quantity="other">要永久删除 %1$d 项吗？</item>
+    </plurals>
+    <string name="dialog_delete_text">此操作无法撤销。</string>
+    <string name="dialog_empty_trash">要清空回收站吗？</string>
+    <plurals name="dialog_trash_failed">
+        <item quantity="other">有 %1$d 项无法移到回收站</item>
+    </plurals>
+    <string name="dialog_trash_failed_text">改为永久删除吗？</string>
+
+    <!-- Properties -->
+    <string name="property_type">类型</string>
+    <string name="property_size">大小</string>
+    <string name="property_location">位置</string>
+    <string name="property_trashed_on">删除时间</string>
+    <string name="property_modified">修改日期</string>
+    <string name="property_accessed">访问日期</string>
+    <string name="property_free_space">可用空间</string>
+    <string name="property_free_of">%1$s / 共 %2$s</string>
+    <string name="property_size_bytes">%1$s（%2$d 字节）</string>
+    <string name="property_size_items">%1$s，%2$s</string>
+    <string name="property_counting">正在计算…</string>
+
+    <!-- Open with -->
+    <string name="dialog_open_with">打开“%1$s”的方式</string>
+    <string name="dialog_open_with_none">没有可打开此文件的应用。</string>
+    <string name="open_with_linux_app">%1$s (Linux, %2$s)</string>
+
+    <!-- Conflicts -->
+    <string name="conflict_replace_title">要替换“%1$s”吗？</string>
+    <string name="conflict_merge_title">要合并文件夹“%1$s”吗？</string>
+    <string name="conflict_replace_text">“%1$s”中已存在同名文件。</string>
+    <string name="conflict_merge_text">“%1$s”中已存在同名文件夹。</string>
+    <string name="conflict_original">原文件</string>
+    <string name="conflict_new">替换为</string>
+    <string name="conflict_apply_to_all">应用于所有冲突</string>
+
+    <!-- Keyboard shortcuts -->
+    <string name="shortcut_next_tab">下一个标签页</string>
+    <string name="shortcut_tab_number">切换到指定标签页</string>
+    <string name="shortcut_location">输入位置</string>
+    <string name="shortcut_views">切换列表或网格视图</string>
+    <string name="shortcut_zoom">缩放</string>
+
+    <!-- Messages -->
+    <string name="message_location_not_found">找不到“%1$s”。</string>
+    <string name="message_into_itself">不能将文件夹移入其自身。</string>
+    <string name="message_rename_failed">无法重命名“%1$s”。</string>
+    <string name="message_new_folder_failed">无法创建文件夹。</string>
+    <string name="message_nothing_to_undo">没有可撤销的操作。</string>
+    <string name="message_undo_failed">无法撤销全部操作。</string>
+    <string name="message_restore_to_open">请先还原该项目后再打开。</string>
+    <string name="volume_unnamed">%1$s 卷</string>
+    <string name="message_ejected">现在可以安全拔出“%1$s”。</string>
+    <string name="message_unmounted">已卸载“%1$s”。</string>
+    <string name="message_eject_failed">无法弹出“%1$s”。</string>
+    <string name="message_mtp_open_failed">无法打开“%1$s”。</string>
+    <plurals name="message_path_copied">
+        <item quantity="other">已复制 %1$d 个路径。</item>
+    </plurals>
+    <plurals name="message_job_errors">
+        <item quantity="other">%1$d 项操作失败。</item>
+    </plurals>
+
+    <!-- Operations -->
+    <string name="notification_channel">文件操作</string>
+    <plurals name="jobs_running">
+        <item quantity="other">正在进行 %1$d 项操作</item>
+    </plurals>
+    <string name="job_bytes">%1$s / %2$s</string>
+    <string name="job_items">%1$d / %2$d</string>
+    <plurals name="job_copy">
+        <item quantity="other">正在将 %1$d 项复制到“%2$s”</item>
+    </plurals>
+    <plurals name="job_move">
+        <item quantity="other">正在将 %1$d 项移动到“%2$s”</item>
+    </plurals>
+    <plurals name="job_trash">
+        <item quantity="other">正在将 %1$d 项移到回收站</item>
+    </plurals>
+    <plurals name="job_delete">
+        <item quantity="other">正在删除 %1$d 项</item>
+    </plurals>
+    <plurals name="job_restore">
+        <item quantity="other">正在还原 %1$d 项</item>
+    </plurals>
+    <plurals name="job_empty_trash">
+        <item quantity="other">正在清空回收站</item>
+    </plurals>
+    <plurals name="job_compress">
+        <item quantity="other">正在将 %1$d 项压缩到“%2$s”</item>
+    </plurals>
+    <plurals name="job_extract">
+        <item quantity="other">正在解压“%2$s”</item>
+    </plurals>
+    <plurals name="job_import">
+        <item quantity="other">正在将 %1$d 项复制到“%2$s”</item>
+    </plurals>
+
+    <!-- All files access -->
+    <string name="access_title">允许访问你的文件</string>
+    <string name="access_text">“文件”需要所有文件访问权限才能显示你的文件夹。</string>
+    <string name="sidebar_places">位置</string>
+    <string name="sidebar_devices">设备</string>
+    <string name="sidebar_bookmarks">书签</string>
+
+    <!-- Network shares -->
+    <string name="sidebar_network">网络</string>
+    <string name="action_connect_to_server">连接到服务器</string>
+    <string name="action_connect">连接</string>
+    <string name="action_disconnect">断开连接</string>
+    <string name="action_save">保存</string>
+    <string name="action_remove">移除</string>
+    <string name="action_edit_connection">编辑连接</string>
+    <string name="action_forget_connection">移除连接</string>
+    <string name="action_find_servers">查找服务器</string>
+    <string name="action_list_exports">列出文件夹</string>
+    <string name="dialog_share_new">连接到服务器</string>
+    <string name="dialog_share_edit">编辑连接</string>
+    <string name="dialog_share_find">网络上的服务器</string>
+    <string name="dialog_share_find_empty">正在查找服务器…</string>
+    <string name="dialog_forget_share">要移除“%1$s”吗？</string>
+    <string name="dialog_forget_share_text">将移除此连接及其保存的密码。服务器上的文件不会受到影响。</string>
+    <string name="share_protocol_smb">Windows (SMB)</string>
+    <string name="share_protocol_nfs">NFS</string>
+    <string name="share_protocol_sftp">SFTP</string>
+    <string name="share_protocol_ftp">FTP</string>
+    <string name="share_protocol_ftps">FTP (TLS)</string>
+    <string name="share_protocol_webdav">WebDAV</string>
+    <string name="share_protocol_webdavs">安全 WebDAV</string>
+    <string name="share_name">名称</string>
+    <string name="share_server">服务器</string>
+    <string name="share_port">端口</string>
+    <string name="share_folder_smb">共享文件夹，例如 Documents</string>
+    <string name="share_folder_nfs">服务器上的文件夹，例如 /srv/files</string>
+    <string name="share_folder_other">文件夹（可选）</string>
+    <string name="share_user">用户名</string>
+    <string name="share_password">密码</string>
+    <string name="share_password_saved">留空以保留已保存的密码。</string>
+    <string name="share_domain">域（可选）</string>
+    <string name="share_guest">以访客身份登录</string>
+    <string name="share_auto">登录时自动连接</string>
+    <string name="share_problem_no_name">请输入名称。</string>
+    <string name="share_problem_no_host">请输入服务器地址。</string>
+    <string name="share_problem_bad_port">端口必须是 1 到 65535 之间的数字。</string>
+    <string name="share_problem_no_path">请输入要连接的文件夹。</string>
+    <string name="share_problem_no_user">请输入用户名。</string>
+    <string name="message_share_denied">“%1$s”拒绝了该用户名或密码，请检查后重试。</string>
+    <string name="message_share_unreachable">“%1$s”无响应，请检查地址和网络。</string>
+    <string name="message_share_not_found">在“%1$s”上找不到该文件夹，请检查名称。</string>
+    <string name="message_share_unsupported">此电脑不支持该类型的连接。</string>
+    <string name="message_share_busy">“%1$s”正在使用中，请关闭占用它的程序后重试。</string>
+    <string name="message_share_key_changed">“%1$s”的服务器身份与之前不同。如需重新信任，请编辑并保存此连接。</string>
+    <string name="message_share_failed">无法连接到“%1$s”。</string>
+    <string name="notification_channel_shares">网络共享</string>
+    <plurals name="shares_connected">
+        <item quantity="other">已连接 %1$d 个共享</item>
+    </plurals>
+    <string name="share_protocol_nextcloud">Nextcloud 或 ownCloud</string>
+    <string name="share_protocol_nextclouds">Nextcloud 或 ownCloud（安全）</string>
+    <string name="share_protocol_gdrive">Google 云端硬盘</string>
+    <string name="share_web_folder">服务器上的站点目录（可选）</string>
+    <string name="action_sign_in_browser">通过浏览器登录</string>
+    <string name="share_login_waiting">请在浏览器中完成登录，此窗口将自动继续。</string>
+    <string name="share_login_failed">登录未完成，请检查地址后重试。</string>
+    <string name="sidebar_offline">离线</string>
+    <string name="action_keep_offline">离线保留</string>
+    <string name="action_stop_offline">停止离线保留</string>
+    <string name="action_sync_now">立即同步</string>
+    <string name="action_offline_charging">仅在充电时同步</string>
+    <string name="offline_waiting">等待同步</string>
+    <string name="offline_syncing">正在同步…</string>
+    <string name="offline_failed">部分文件同步失败</string>
+    <string name="offline_synced">上次同步：%1$s</string>
+    <plurals name="offline_conflicts">
+        <item quantity="other">%1$d 个冲突已保留双份副本</item>
+    </plurals>
+    <string name="message_offline_started">“%1$s”已离线保留在此电脑上，将在不限流量的网络下自动同步。</string>
+    <string name="share_protocol_onedrive">OneDrive</string>
+    <string name="share_protocol_dropbox">Dropbox</string>
+    <string name="share_problem_not_signed_in">请先通过浏览器登录。</string>
+    <string name="action_howto">如何连接</string>
+    <string name="action_open_console">打开控制台</string>
+    <string name="action_copy_address">复制地址</string>
+    <string name="howto_title">如何连接</string>
+    <string name="share_client_id">客户端 ID 或应用密钥</string>
+    <string name="share_client_secret">客户端密钥</string>
+    <string name="share_problem_no_client">请输入客户端 ID。“如何连接”中的步骤说明了获取位置。</string>
+    <string name="howto_gdrive_1">打开 Google Cloud 控制台并创建一个项目，名称任意。</string>
+    <string name="howto_gdrive_2">在项目中打开“API 和服务”&gt;“库”，并启用 Google Drive API。</string>
+    <string name="howto_gdrive_3">打开“OAuth 同意屏幕”，选择“外部”，填写应用名称和你的邮箱，并将自己添加为测试用户。</string>
+    <string name="howto_gdrive_4">在同一页面将发布状态设为“正式版（In production）”。如果跳过此步，Google 每 7 天会终止一次登录。Google 会提示该应用未经验证，对于自建应用属正常现象，选择继续即可。</string>
+    <string name="howto_gdrive_5">打开“凭据”，点击“创建凭据”&gt;“OAuth 客户端 ID”，应用类型选择“桌面应用”。</string>
+    <string name="howto_gdrive_6">将客户端 ID 和客户端密钥复制到“文件”中，然后点击“通过浏览器登录”。</string>
+    <string name="howto_onedrive_1">打开 Microsoft Entra 管理中心，进入“应用注册”并点击“新注册”。</string>
+    <string name="howto_onedrive_2">输入名称。在“受支持的账户类型”中，选择“任何组织目录中的账户和个人 Microsoft 账户”。</string>
+    <string name="howto_onedrive_3">在“重定向 URI”下选择“移动和桌面应用程序”，填入下方地址并注册。</string>
+    <string name="howto_onedrive_4">打开“身份验证”，开启“允许公共客户端流”。</string>
+    <string name="howto_onedrive_5">打开“API 权限”，添加 Microsoft Graph 委托权限：Files.ReadWrite、offline_access 和 User.Read。</string>
+    <string name="howto_onedrive_6">将“概述”页中的“应用程序(客户端) ID”复制到“文件”中，然后点击“通过浏览器登录”。</string>
+    <string name="howto_dropbox_1">打开 Dropbox 应用控制台并点击 Create app（创建应用）。</string>
+    <string name="howto_dropbox_2">选择 Scoped access，再选择 Full Dropbox，并填写应用名称。</string>
+    <string name="howto_dropbox_3">在 Settings 标签页的 Redirect URIs 下添加下方地址。</string>
+    <string name="howto_dropbox_4">在 Permissions 标签页勾选 files.metadata.read、files.metadata.write、files.content.read、files.content.write 和 account_info.read，然后提交。</string>
+    <string name="howto_dropbox_5">将 Settings 标签页中的 App key 复制到“文件”中，然后点击“通过浏览器登录”。</string>
+    <string name="howto_nextcloud_1">输入你的服务器地址，例如 cloud.example.org。如果使用 https，请选择安全连接类型。</string>
+    <string name="howto_nextcloud_2">如果站点部署在服务器的子目录中（例如 example.org/cloud），请在对应栏位填写该目录。</string>
+    <string name="howto_nextcloud_3">点击“通过浏览器登录”，在服务器页面上登录并授权“文件”访问。</string>
+    <string name="howto_nextcloud_4">返回“文件”，用户名和密码将自动填入，然后点击“保存”。</string>
+    <string name="howto_webdav_1">输入 WebDAV 服务器地址。如果使用 https，请选择安全连接类型。</string>
+    <string name="howto_webdav_2">输入要打开的文件夹，或留空以打开主目录。</string>
+    <string name="howto_webdav_3">输入用户名和密码，然后点击“连接”。如果服务启用了两步验证，请使用应用专用密码。</string>
+    <string name="howto_smb_1">输入共享该文件夹的电脑或 NAS 的名称或地址。</string>
+    <string name="howto_smb_2">输入共享文件夹的名称，例如 Documents。</string>
+    <string name="howto_smb_3">输入用户名和密码，或选择以访客身份登录，然后点击“连接”。</string>
+    <string name="howto_nfs_1">输入 NFS 服务器的名称或地址。</string>
+    <string name="howto_nfs_2">点击“列出文件夹”选择一个目录，或手动输入服务器上的路径，例如 /srv/files。</string>
+    <string name="howto_nfs_3">点击“连接”。NFS 无需密码，服务器会根据本机地址控制访问权限。</string>
+    <string name="howto_sftp_1">输入服务器地址。除非服务器另行指定，否则默认端口为 22。</string>
+    <string name="howto_sftp_2">输入用户名和密码。</string>
+    <string name="howto_sftp_3">点击“连接”。首次连接时，“文件”会记住该服务器；如果服务器身份发生变化，将在连接前向你发出警告。</string>
+    <string name="howto_ftp_1">输入 FTP 服务器地址。如果服务器支持，请选择 FTP (TLS)。</string>
+    <string name="howto_ftp_2">输入用户名和密码，或选择以访客身份登录。</string>
+    <string name="howto_ftp_3">点击“连接”。</string>
+    <string name="action_howto_ids">如何获取这些信息</string>
+    <string name="share_account_none">尚未登录账户。</string>
+    <string name="share_account">账户：%1$s</string>
+</resources>
