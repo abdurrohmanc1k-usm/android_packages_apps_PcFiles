@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteForever
@@ -84,19 +87,23 @@ fun FilesScreen(vm: FilesViewModel) {
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer).onPreviewKeyEvent { handleKey(vm, it) }
             .tabDropTarget(vm, vm.tabDrops),
     ) {
-        if (!vm.hasAccess) {
-            AccessScreen(vm)
-        } else {
-            Row(Modifier.fillMaxSize()) {
-                if (view.sidebarVisible) {
-                    Sidebar(vm, sidebarWidth)
-                    SidebarHandle(vm, sidebarWidth) { sidebarWidth = it }
+        // Clear of the system bars: the top status bar of the two-bar layout covers a maximized or fullscreen
+        // window. The context menu stays outside, its position is in window coordinates.
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            if (!vm.hasAccess) {
+                AccessScreen(vm)
+            } else {
+                Row(Modifier.fillMaxSize()) {
+                    if (view.sidebarVisible) {
+                        Sidebar(vm, sidebarWidth)
+                        SidebarHandle(vm, sidebarWidth) { sidebarWidth = it }
+                    }
+                    MainColumn(vm, view, header, contentFocus, Modifier.weight(1f))
                 }
-                MainColumn(vm, view, header, contentFocus, Modifier.weight(1f))
             }
         }
         ContextMenuHost(vm)
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
     }
     FilesDialogs(vm)
 }
